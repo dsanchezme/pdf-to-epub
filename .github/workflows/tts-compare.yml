@@ -19,8 +19,11 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: {python-version: "3.12"}
-      - run: pip install ".[piper]"
-      - run: python tools/tts_compare/run_davefx.py out/davefx
+      - uses: actions/download-artifact@v4
+        continue-on-error: true
+        with: {name: davefx, path: out/davefx, run-id: 46740499491, github-token: "${{ github.token }}"}
+      - if: hashFiles('out/davefx/davefx.wav') == ''
+        run: pip install ".[piper]" && python tools/tts_compare/run_davefx.py out/davefx
       - uses: actions/upload-artifact@v4
         with: {name: davefx, path: out/davefx}
 
@@ -37,7 +40,7 @@ jobs:
       # reuse the samples of the first run (same text and settings) instead of generating them again
       - uses: actions/download-artifact@v4
         continue-on-error: true
-        with: {name: chatterbox, path: out/chatterbox, run-id: 46736349269, github-token: "${{ github.token }}"}
+        with: {name: chatterbox, path: out/chatterbox, run-id: 46740499491, github-token: "${{ github.token }}"}
       - if: hashFiles('out/chatterbox/chatterbox.wav') == ''
         run: |
           pip install torch==2.6.0 torchaudio==2.6.0 --index-url https://download.pytorch.org/whl/cpu
@@ -57,7 +60,11 @@ jobs:
         with: {python-version: "3.10"}
       - uses: actions/download-artifact@v4
         with: {name: davefx, path: out/davefx}
-      - run: |
+      - uses: actions/download-artifact@v4
+        continue-on-error: true
+        with: {name: cosyvoice3, path: out/cosyvoice3, run-id: 46740499491, github-token: "${{ github.token }}"}
+      - if: hashFiles('out/cosyvoice3/cosyvoice3.wav') == ''
+        run: |
           sudo apt-get update -q && sudo apt-get install -y sox libsox-dev
           git clone --recursive --depth 1 https://github.com/FunAudioLLM/CosyVoice.git cv
           pip install torch==2.3.1 torchaudio==2.3.1 --index-url https://download.pytorch.org/whl/cpu
@@ -69,7 +76,8 @@ jobs:
             x-transformers==2.11.24 wetext==0.0.4 wget==3.2 gdown==5.1.0 huggingface_hub
           python -c "from huggingface_hub import snapshot_download; snapshot_download('FunAudioLLM/Fun-CosyVoice3-0.5B-2512', local_dir='cv3')"
           grep -i -m3 "license" cv3/README.md || true
-      - run: python tools/tts_compare/run_cosyvoice.py out/cosyvoice3 "$PWD/cv" "$PWD/cv3"
+      - if: hashFiles('out/cosyvoice3/cosyvoice3.wav') == ''
+        run: python tools/tts_compare/run_cosyvoice.py out/cosyvoice3 "$PWD/cv" "$PWD/cv3"
       - uses: actions/upload-artifact@v4
         if: always()
         with: {name: cosyvoice3, path: out/cosyvoice3}

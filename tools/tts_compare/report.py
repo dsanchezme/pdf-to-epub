@@ -7,6 +7,7 @@ import sys
 import unicodedata
 from pathlib import Path
 
+import numpy as np
 from faster_whisper import WhisperModel
 from readaloud.lang import get_language
 
@@ -37,7 +38,10 @@ for name in ["davefx", "chatterbox", "cosyvoice3"]:
     info = json.loads(wav.with_suffix(".json").read_text())
     secs = sum(p["seconds"] for p in info["paragraphs"])
     comp = sum(p["compute"] for p in info["paragraphs"])
-    segs, _ = asr.transcribe(str(wav), language="es", beam_size=5)
+    pcm = subprocess.run(["ffmpeg", "-loglevel", "error", "-i", str(wav), "-f", "s16le", "-ac", "1", "-ar", "16000", "-"],
+                         capture_output=True, check=True).stdout
+    audio = np.frombuffer(pcm, "<i2").astype(np.float32) / 32768
+    segs, _ = asr.transcribe(audio, language="es", beam_size=5)
     hyp = words(get_language("es").normalize(" ".join(s.text for s in segs)))  # Whisper writes numbers as digits
     sm = difflib.SequenceMatcher(a=ref, b=hyp, autojunk=False)
     ops = [o for o in sm.get_opcodes() if o[0] != "equal"]
