@@ -67,12 +67,15 @@ main { padding: 12px 16px 140px; max-width: 46rem; margin: 0 auto; }
 dialog { border: 1px solid var(--line); border-radius: 14px; background: var(--card); color: var(--fg); width: min(92vw, 30rem); }
 dialog::backdrop { background: rgb(0 0 0 / 0.4); }
 dialog label { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 12px 0; }
-dialog select { flex: 1 1 100%; font: inherit; padding: 8px; border-radius: 8px; background: var(--bg); color: var(--fg); border: 1px solid var(--line); }
+dialog select { flex: 1 1 100%; width: 100%; min-width: 0; max-width: 100%; text-overflow: ellipsis; font: inherit; padding: 8px; border-radius: 8px; background: var(--bg); color: var(--fg); border: 1px solid var(--line); }
 dialog input[type=range] { flex: 1; }
 dialog .check { flex-wrap: nowrap; }
 dialog button { background: var(--accent); color: var(--accent-fg); padding: 10px 18px; border-radius: 10px; font-weight: 600; }
 dialog .row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
 dialog .row label { margin: 0; }
+dialog button:disabled { opacity: 0.45; cursor: default; }
+dialog progress { flex: 1; accent-color: var(--accent); }
+dialog .hint { margin: 4px 0 8px; }
 dialog button.secondary { background: none; color: var(--accent); border: 1px solid var(--accent); padding: 8px 14px; }
 button svg { width: 24px; height: 24px; display: block; margin: auto; }
 .play svg { width: 30px; height: 30px; }
