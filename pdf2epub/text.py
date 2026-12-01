@@ -199,3 +199,40 @@ def _ws(s: str) -> str:
 
 def plain(runs: list[Run]) -> str:
     return re.sub(r"\s+", " ", "".join(r.text for r in runs if r.note is None)).strip()
+
+
+def apply_corrections(runs: list[Run], corrections: list[dict], hits: dict[int, int]) -> list[Run]:
+    """Apply user-approved text corrections (`{"find": ..., "replace": ...}`) to a
+    paragraph's runs. A match may span several runs (e.g. across an italic
+    boundary); the replacement takes the formatting of the run where it starts.
+    `hits` counts how many times each correction (by index) was applied."""
+    if not corrections:
+        return runs
+    for ci, corr in enumerate(corrections):
+        find, repl = corr.get("find", ""), corr.get("replace", "")
+        if not find or find == repl:
+            continue
+        guard = 0
+        while guard < 50:
+            guard += 1
+            spans = []  # (run index, start offset in joined text)
+            joined = ""
+            for i, r in enumerate(runs):
+                if r.note is None:
+                    spans.append((i, len(joined)))
+                    joined += r.text
+            pos = joined.find(find)
+            if pos < 0:
+                break
+            end = pos + len(find)
+            first = True
+            for i, start in spans:
+                r = runs[i]
+                stop = start + len(r.text)
+                if stop <= pos or start >= end:
+                    continue
+                a, b = max(pos, start) - start, min(end, stop) - start
+                r.text = r.text[:a] + (repl if first else "") + r.text[b:]
+                first = False
+            hits[ci] = hits.get(ci, 0) + 1
+    return runs

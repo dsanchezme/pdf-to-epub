@@ -8,6 +8,7 @@ from collections import Counter
 from pathlib import Path
 
 from . import analyze as _analyze
+from . import proofread as _proofread
 from . import report as _report
 from .epub import Meta, Renderer
 from .extract import extract
@@ -47,8 +48,24 @@ def _page_list(v) -> list[int]:
     return list(range(int(a) - 1, int(b or a)))
 
 
+def _corrections_summary(rep: dict, renderer: Renderer, config: dict) -> None:
+    """Report which approved corrections were applied, and keep every correction
+    (approved or not) in the suggested settings so nothing is lost on re-runs."""
+    hits = renderer.correction_hits
+    approved = renderer.corrections
+    missing = [c["find"] for i, c in enumerate(approved) if not hits.get(i)]
+    rep["corrections"] = {"approved": len(approved), "applied": sum(hits.values()), "not_found": missing}
+    if missing:
+        rep["issues"].append({"severity": "warning", "code": "corrections-not-found",
+                              "message": f"{len(missing)} approved correction(s) did not match any text. "
+                                         "Check their `find` strings.", "words": missing[:20]})
+    rep["suggested_config"]["corrections"] = list(config.get("corrections", []))
+    rep["suggested_config"]["proofread"] = config.get("proofread") or {"ignore_words": [], "disabled_rules": []}
+
+
 def convert(pdf: str, out: str, config: dict | None = None, report_dir: str | None = None,
-            title: str | None = None, author: str | None = None, language: str | None = None) -> dict:
+            title: str | None = None, author: str | None = None, language: str | None = None,
+            proofread: bool = False, languagetool: str | None = None) -> dict:
     config = dict(config or {})
     pages, pdf_meta = extract(pdf)
     layout = _analyze.analyze(pages, config)
@@ -75,6 +92,19 @@ def convert(pdf: str, out: str, config: dict | None = None, report_dir: str | No
     renderer.write(out)
 
     rep = _report.build_report(pdf, out, pages, layout, sections, renderer, config)
+    _corrections_summary(rep, renderer, config)
+    if proofread:
+        result = _proofread.proofread(renderer.files, meta.language, config, languagetool)
+        rep["proofreading"] = result
+        known = {c.get("find") for c in rep["suggested_config"]["corrections"]}
+        for c in _proofread.corrections_from(result):
+            if c["find"] not in known:
+                rep["suggested_config"]["corrections"].append(c)
+                known.add(c["find"])
+        if result["languagetool"] != "ok":
+            rep["issues"].append({"severity": "info", "code": "languagetool-unavailable",
+                                  "message": "Only the built-in proofreading checks ran. LanguageTool "
+                                             f"{result['languagetool'].removeprefix('unavailable: ')}"})
     if report_dir:
         _report.write_report(rep, report_dir)
     return rep
