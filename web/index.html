@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Reading Tools Reader</title>
+<meta name="description" content="Read EPUB books aloud on your phone, offline, with natural pacing.">
+<meta name="theme-color" content="#1d4f4a">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="bar">
+  <button id="back" class="icon" aria-label="Library" hidden>‹</button>
+  <h1 id="heading">Reader</h1>
+  <button id="settings-btn" class="icon" aria-label="Settings">⚙</button>
+</header>
+
+<main>
+  <section id="library">
+    <p id="status" class="status">Loading…</p>
+    <ul id="books" class="books"></ul>
+    <label class="add">
+      <input id="file" type="file" accept=".epub,application/epub+zip" hidden>
+      <span>+ Add an EPUB book</span>
+    </label>
+    <p class="hint">Books stay on this device. Convert PDFs first with <code>pdf2epub</code>. After the first visit, the app works offline.</p>
+  </section>
+
+  <section id="reader" hidden>
+    <select id="chapter" aria-label="Chapter"></select>
+    <article id="text" class="text" lang="es"></article>
+  </section>
+
+  <dialog id="settings">
+    <form method="dialog">
+      <h2>Settings</h2>
+      <label>Voice <select id="voice"></select></label>
+      <div class="row"><button id="preview" type="button" class="secondary">▶ Listen</button>
+        <label class="check"><input id="all-voices" type="checkbox"> Show all voices</label></div>
+      <label>Speed <input id="speed" type="range" min="0.6" max="1.8" step="0.05" value="1"> <output id="speed-out">1.00×</output></label>
+      <label>Pauses <input id="pauses" type="range" min="0.5" max="1.6" step="0.1" value="1"> <output id="pauses-out">1.0×</output></label>
+      <label class="check"><input id="notes" type="checkbox" checked> Read footnotes</label>
+      <label class="check"><input id="wake" type="checkbox" checked> Keep the screen on while reading</label>
+      <p class="hint" id="voice-hint"></p>
+      <button value="close">Done</button>
+    </form>
+  </dialog>
+</main>
+
+<footer id="player" class="player" hidden>
+  <div class="progress"><span id="where"></span></div>
+  <div class="controls">
+    <button id="prev-ch" class="icon" aria-label="Previous chapter">⏮</button>
+    <button id="prev" class="icon" aria-label="Previous sentence">⟲</button>
+    <button id="play" class="play" aria-label="Play">▶</button>
+    <button id="next" class="icon" aria-label="Next sentence">⟳</button>
+    <button id="next-ch" class="icon" aria-label="Next chapter">⏭</button>
+  </div>
+</footer>
+
+<script src="pyodide/pyodide.js"></script>
+<script src="app.js" type="module"></script>
+</body>
+</html>
