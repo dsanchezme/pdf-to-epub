@@ -74,3 +74,8 @@ dialog button { background: var(--accent); color: var(--accent-fg); padding: 10p
 dialog .row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
 dialog .row label { margin: 0; }
 dialog button.secondary { background: none; color: var(--accent); border: 1px solid var(--accent); padding: 8px 14px; }
+button svg { width: 24px; height: 24px; display: block; margin: auto; }
+.play svg { width: 30px; height: 30px; }
+.play .i-pause, .play.playing .i-play { display: none; }
+.play.playing .i-pause { display: block; }
+.del svg { width: 18px; height: 18px; }

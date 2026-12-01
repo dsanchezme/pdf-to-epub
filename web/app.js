@@ -135,7 +135,7 @@ async function showLibrary() {
     const del = document.createElement("button");
     del.className = "icon del";
     del.setAttribute("aria-label", "Remove " + b.title);
-    del.textContent = "✕";
+    del.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
     del.onclick = async () => { if (confirm(`Remove “${b.title}” from this device?`)) { await books.del(b.id); showLibrary(); } };
     li.append(open, del);
     ul.append(li);
@@ -232,8 +232,11 @@ function highlight() {
   const total = state.chapter.utterances.length;
   $("where").textContent = `${state.chapter.index + 1}/${state.book.chapters.length} · ${Math.round((state.pos / Math.max(1, total)) * 100)}%`;
   if ("mediaSession" in navigator) {
-    navigator.mediaSession.metadata = new MediaMetadata({ title: state.chapter.title, artist: state.book.author,
-                                                          album: state.book.title });
+    navigator.mediaSession.metadata = new MediaMetadata({
+      title: state.chapter.title, artist: state.book.author, album: state.book.title,
+      artwork: [{ src: "icon-192.png", sizes: "192x192", type: "image/png" },
+                { src: "icon-512.png", sizes: "512x512", type: "image/png" }],
+    });
   }
 }
 
@@ -248,13 +251,13 @@ async function savePosition() {
 // ------------------------------------------------------------------ playback
 function currentVoice() {
   const vs = voicesFor((state.book && state.book.language) || "es");
-  return vs.find((v) => v.voiceURI === state.settings.voice) || vs.sort((a, b) => rankVoice(b) - rankVoice(a))[0] || null;
+  return vs.find((v) => v.voiceURI === state.settings.voice) || shortList(vs.sort((a, b) => rankVoice(b) - rankVoice(a)))[0] || null;
 }
 
 async function play() {
   if (state.playing) return;
   state.playing = true;
-  $("play").textContent = "⏸";
+  $("play").classList.add("playing");
   $("play").setAttribute("aria-label", "Pause");
   if (state.settings.wake && "wakeLock" in navigator) {
     try { state.wakeLock = await navigator.wakeLock.request("screen"); } catch { /* not allowed */ }
@@ -279,7 +282,7 @@ async function play() {
 function stop() {
   state.playing = false;
   state.speaker.cancel();
-  $("play").textContent = "▶";
+  $("play").classList.remove("playing");
   $("play").setAttribute("aria-label", "Play");
   if (state.wakeLock) { state.wakeLock.release().catch(() => {}); state.wakeLock = null; }
   savePosition();
@@ -304,19 +307,29 @@ function stepChapter(delta) {
 }
 
 // ------------------------------------------------------------------ settings
-// A short list: the best few voices for the book's language (offline first), at most two per gender
-// when the platform says so. "Show all voices" lists everything the device has.
+// A short list: the best voice for each regional variant of the book's language (Spain, Mexico,
+// United States…), with the reader's own region first. "Show all voices" lists everything the device has.
+function regionName(tag) {
+  const region = tag.split(/[-_]/)[1];
+  if (!region) return "";
+  try { return new Intl.DisplayNames([navigator.language || "en"], { type: "region" }).of(region.toUpperCase()); }
+  catch { return region.toUpperCase(); }
+}
+
 function shortList(vs) {
-  const seen = new Set();
-  const out = [];
+  const prefs = (navigator.languages || [navigator.language || ""]).map((l) => l.toLowerCase().replace("_", "-"));
+  const best = new Map();  // locale → best voice (vs is already sorted best first)
   for (const v of vs) {
-    const key = v.name.replace(/\s*\(.*\)$/, "");
-    if (seen.has(key)) continue;
-    seen.add(key);
-    out.push(v);
-    if (out.length >= 4) break;
+    const loc = v.lang.toLowerCase().replace("_", "-");
+    if (!best.has(loc)) best.set(loc, v);
   }
-  return out;
+  const rank = (loc) => { const i = prefs.indexOf(loc); return i < 0 ? prefs.length : i; };
+  return [...best.entries()].sort((a, b) => rank(a[0]) - rank(b[0])).map(([, v]) => v).slice(0, 6);
+}
+
+function voiceLabel(v) {
+  const region = regionName(v.lang);
+  return `${v.name}${region && !v.name.includes(region) ? " — " + region : ""}${v.localService ? "" : " · online"}`;
 }
 
 function fillVoices() {
@@ -327,7 +340,7 @@ function fillVoices() {
   const cur = currentVoice();
   let vs = state.settings.allVoices ? all : shortList(all);
   if (cur && !vs.includes(cur)) vs = [cur, ...vs];
-  for (const v of vs) sel.add(new Option(`${v.name} (${v.lang})${v.localService ? "" : " · online"}`, v.voiceURI));
+  for (const v of vs) sel.add(new Option(voiceLabel(v), v.voiceURI));
   if (cur) sel.value = cur.voiceURI;
   $("all-voices").checked = !!state.settings.allVoices;
   $("voice-hint").textContent = all.length
