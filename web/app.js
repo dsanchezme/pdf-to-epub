@@ -235,7 +235,9 @@ class PiperPlayer {
   }
   cancel() {
     this.generation++;
+    this.cancelling = true;
     this.audio.pause();
+    this.cancelling = false;
     if (this.finish) this.finish(false);
   }
   // Play utterances from `from` as one audio file: the first one, plus the following ones that are
@@ -256,6 +258,7 @@ class PiperPlayer {
     }
     const url = URL.createObjectURL(toWav(pieces, piper.sampleRate));
     const a = this.audio;
+    let external = false;
     const ok = await new Promise((resolve) => {
       let shown = -1;
       const show = () => {
@@ -263,16 +266,29 @@ class PiperPlayer {
         while (k + 1 < pieces.length && a.currentTime >= pieces[k + 1].start) k++;
         if (k !== shown) { shown = k; onUtterance(from + k); }
       };
-      this.finish = (result) => { this.finish = null; a.ontimeupdate = a.onended = a.onerror = null; resolve(result); };
+      let started = false;
+      this.finish = (result) => {
+        this.finish = null;
+        a.ontimeupdate = a.onended = a.onerror = a.onpause = null;
+        resolve(result);
+      };
       a.ontimeupdate = show;
       a.onended = () => this.finish && this.finish(gen === this.generation);
       a.onerror = () => this.finish && this.finish(false);
       a.src = url;
+      // paused by the phone, not by the app (a call, another app's sound, headphones unplugged)
+      a.onpause = () => {
+        if (started && !this.cancelling && !a.ended && this.finish) { external = true; this.finish(false); }
+      };
       show();
-      a.play().catch((err) => { setStatus("Playback was blocked: " + err.message); if (this.finish) this.finish(false); });
+      a.play().then(() => { started = true; }, (err) => {
+        // AbortError: the app itself paused or moved on before playback started, which is normal
+        if (err.name === "NotAllowedError") { external = true; setStatus("Press play to continue."); }
+        if (this.finish) this.finish(false);
+      });
     });
     URL.revokeObjectURL(url);
-    return { ok, count: pieces.length };
+    return { ok, count: pieces.length, external };
   }
 }
 
@@ -488,6 +504,7 @@ async function playPiper(voice) {
     }
     const from = state.pos;
     const r = await state.player.playChunk(utts, from, opts, (i) => { state.pos = i; highlight(); });
+    if (r.external) { stop(); break; }  // keep the buttons in step with the audio
     if (!r.ok || !state.playing || utts !== state.chapter.utterances) break;
     state.pos = from + r.count;
     savePosition();
