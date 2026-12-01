@@ -13,9 +13,9 @@
 </head>
 <body>
 <header class="bar">
-  <button id="back" class="icon" aria-label="Library" hidden>‹</button>
+  <button id="back" class="icon" aria-label="Library" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
   <h1 id="heading">Reader</h1>
-  <button id="settings-btn" class="icon" aria-label="Settings">⚙</button>
+  <button id="settings-btn" class="icon" aria-label="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="15" cy="7" r="2.2" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="9" cy="17" r="2.2" fill="none" stroke="currentColor" stroke-width="2"/></svg></button>
 </header>
 
 <main>
@@ -38,7 +38,7 @@
     <form method="dialog">
       <h2>Settings</h2>
       <label>Voice <select id="voice"></select></label>
-      <div class="row"><button id="preview" type="button" class="secondary">▶ Listen</button>
+      <div class="row"><button id="preview" type="button" class="secondary">Listen</button>
         <label class="check"><input id="all-voices" type="checkbox"> Show all voices</label></div>
       <label>Speed <input id="speed" type="range" min="0.6" max="1.8" step="0.05" value="1"> <output id="speed-out">1.00×</output></label>
       <label>Pauses <input id="pauses" type="range" min="0.5" max="1.6" step="0.1" value="1"> <output id="pauses-out">1.0×</output></label>
@@ -53,11 +53,11 @@
 <footer id="player" class="player" hidden>
   <div class="progress"><span id="where"></span></div>
   <div class="controls">
-    <button id="prev-ch" class="icon" aria-label="Previous chapter">⏮</button>
-    <button id="prev" class="icon" aria-label="Previous sentence">⟲</button>
-    <button id="play" class="play" aria-label="Play">▶</button>
-    <button id="next" class="icon" aria-label="Next sentence">⟳</button>
-    <button id="next-ch" class="icon" aria-label="Next chapter">⏭</button>
+    <button id="prev-ch" class="icon" aria-label="Previous chapter"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5v14" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M18 5.5v13L8.5 12z" fill="currentColor"/></svg></button>
+    <button id="prev" class="icon" aria-label="Previous sentence"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M4 3.5v4.5h4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    <button id="play" class="play" aria-label="Play"><svg viewBox="0 0 24 24" aria-hidden="true" class="i-play"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg><svg viewBox="0 0 24 24" aria-hidden="true" class="i-pause"><rect x="6.5" y="5.5" width="4" height="13" rx="1" fill="currentColor"/><rect x="13.5" y="5.5" width="4" height="13" rx="1" fill="currentColor"/></svg></button>
+    <button id="next" class="icon" aria-label="Next sentence"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M20 3.5v4.5h-4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    <button id="next-ch" class="icon" aria-label="Next chapter"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 5v14" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M6 5.5v13l9.5-6.5z" fill="currentColor"/></svg></button>
   </div>
 </footer>
 
