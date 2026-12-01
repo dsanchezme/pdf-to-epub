@@ -304,17 +304,47 @@ function stepChapter(delta) {
 }
 
 // ------------------------------------------------------------------ settings
+// A short list: the best few voices for the book's language (offline first), at most two per gender
+// when the platform says so. "Show all voices" lists everything the device has.
+function shortList(vs) {
+  const seen = new Set();
+  const out = [];
+  for (const v of vs) {
+    const key = v.name.replace(/\s*\(.*\)$/, "");
+    if (seen.has(key)) continue;
+    seen.add(key);
+    out.push(v);
+    if (out.length >= 4) break;
+  }
+  return out;
+}
+
 function fillVoices() {
   const sel = $("voice");
   sel.innerHTML = "";
   const lang = (state.book && state.book.language) || "es";
-  const vs = voicesFor(lang).sort((a, b) => rankVoice(b) - rankVoice(a));
-  for (const v of vs) sel.add(new Option(`${v.name} (${v.lang})${v.localService ? "" : " · online"}`, v.voiceURI));
+  const all = voicesFor(lang).sort((a, b) => rankVoice(b) - rankVoice(a));
   const cur = currentVoice();
+  let vs = state.settings.allVoices ? all : shortList(all);
+  if (cur && !vs.includes(cur)) vs = [cur, ...vs];
+  for (const v of vs) sel.add(new Option(`${v.name} (${v.lang})${v.localService ? "" : " · online"}`, v.voiceURI));
   if (cur) sel.value = cur.voiceURI;
-  $("voice-hint").textContent = vs.length
-    ? "Voices marked “online” need internet. For offline voices, install the language in your phone's text-to-speech settings."
+  $("all-voices").checked = !!state.settings.allVoices;
+  $("voice-hint").textContent = all.length
+    ? "Voices marked “online” need internet. For more offline voices, install them in your phone's text-to-speech settings."
     : "This browser has no voices for this language. Install them in your phone's text-to-speech settings (Android: Settings → Accessibility → Text-to-speech; iPhone: Settings → Accessibility → Spoken Content → Voices).";
+}
+
+async function preview() {
+  const v = currentVoice();
+  if (!synth || !v) return;
+  synth.cancel();
+  const sample = v.lang.toLowerCase().startsWith("es")
+    ? "—¿Adónde vas tan temprano? —preguntó su madre, mientras encendía el fuego."
+    : "\"Where are you going so early?\" asked his mother, as she lit the fire.";
+  const ut = new SpeechSynthesisUtterance(sample);
+  ut.voice = v; ut.lang = v.lang; ut.rate = state.settings.speed;
+  synth.speak(ut);
 }
 
 function bindSettings() {
@@ -326,7 +356,9 @@ function bindSettings() {
   $("speed").oninput = (e) => { s.speed = +e.target.value; $("speed-out").value = `${s.speed.toFixed(2)}×`; save(); };
   $("pauses").oninput = (e) => { s.pauses = +e.target.value; $("pauses-out").value = `${s.pauses.toFixed(1)}×`; save(); };
   $("wake").onchange = (e) => { s.wake = e.target.checked; save(); };
-  $("voice").onchange = (e) => { s.voice = e.target.value; save(); };
+  $("voice").onchange = (e) => { s.voice = e.target.value; save(); preview(); };
+  $("all-voices").onchange = (e) => { s.allVoices = e.target.checked; save(); fillVoices(); };
+  $("preview").onclick = (e) => { e.preventDefault(); preview(); };
   $("notes").onchange = async (e) => {
     s.notes = e.target.checked; save();
     if (state.book) { const ch = state.chapter.index; const pos = state.pos; stop(); await openBook(state.book.id); loadChapter(ch, pos); }

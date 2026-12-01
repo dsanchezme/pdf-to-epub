@@ -23,35 +23,38 @@ KOKORO = "https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-fi
 
 @dataclass(frozen=True)
 class Voice:
-    id: str
-    engine: str  # piper | kokoro
+    id: str  # short name used with --voice
+    model: str  # Piper voice id or kokoro:<voice>
     language: str
     gender: str
-    quality: str
+    description: str
     license: str
-    note: str = ""
+    speaker: int | None = None
+
+    @property
+    def engine(self) -> str:
+        return "kokoro" if self.model.startswith("kokoro:") else "piper"
 
 
+# A short, curated list: two male and two female voices per language. Any other
+# Piper voice id, kokoro:<name> or a path to a .onnx file also works with --voice.
 CATALOG: list[Voice] = [
-    # Spanish
-    Voice("es_ES-davefx-medium", "piper", "es", "male", "medium", "CC0", "Castilian Spanish, calm narrator"),
-    Voice("es_ES-sharvard-medium", "piper", "es", "male/female", "medium", "CC BY 3.0",
-          "Castilian Spanish, two speakers (0 = male, 1 = female)"),
-    Voice("es_MX-claude-high", "piper", "es", "female", "high", "Apache-2.0", "Mexican Spanish"),
-    Voice("es_MX-ald-medium", "piper", "es", "male", "medium", "Unlicense", "Mexican Spanish"),
-    Voice("es_AR-daniela-high", "piper", "es", "female", "high", "CC BY-SA 4.0", "Argentine Spanish"),
-    Voice("kokoro:ef_dora", "kokoro", "es", "female", "high", "Apache-2.0", "Kokoro, slower, 330 MB model"),
-    Voice("kokoro:em_alex", "kokoro", "es", "male", "high", "Apache-2.0", "Kokoro, slower, 330 MB model"),
-    # English
-    Voice("en_US-lessac-high", "piper", "en", "female", "high", "Blizzard 2013 (free, non-commercial)",
-          "US English"),
-    Voice("en_US-ryan-high", "piper", "en", "male", "high", "CC BY 4.0", "US English"),
-    Voice("en_GB-alan-medium", "piper", "en", "male", "medium", "CC BY 4.0", "British English"),
-    Voice("en_GB-cori-high", "piper", "en", "female", "high", "Public domain (LibriVox)", "British English"),
-    Voice("kokoro:af_heart", "kokoro", "en", "female", "high", "Apache-2.0", "Kokoro, very natural English"),
-    Voice("kokoro:am_michael", "kokoro", "en", "male", "high", "Apache-2.0", "Kokoro"),
+    Voice("es-male", "es_ES-davefx-medium", "es", "male", "Castilian Spanish, calm (Piper, fast)", "CC0"),
+    Voice("es-male-2", "kokoro:em_alex", "es", "male", "Spanish (Kokoro, slower to generate)", "Apache-2.0"),
+    Voice("es-female", "es_MX-claude-high", "es", "female", "Mexican Spanish (Piper, fast)", "Apache-2.0"),
+    Voice("es-female-2", "kokoro:ef_dora", "es", "female", "Spanish (Kokoro, slower to generate)", "Apache-2.0"),
+    Voice("en-male", "en_US-ryan-high", "en", "male", "US English (Piper, fast)", "CC BY 4.0"),
+    Voice("en-male-2", "kokoro:am_michael", "en", "male", "US English (Kokoro, slower to generate)", "Apache-2.0"),
+    Voice("en-female", "kokoro:af_heart", "en", "female", "US English (Kokoro, slower to generate)", "Apache-2.0"),
+    Voice("en-female-2", "en_GB-cori-high", "en", "female", "British English (Piper, fast)", "Public domain"),
 ]
-DEFAULTS = {"es": "es_ES-davefx-medium", "en": "en_US-ryan-high"}
+DEFAULTS = {"es": "es-male", "en": "en-male"}
+
+
+def resolve(voice: str) -> tuple[str, int | None]:
+    """Short catalog name → (model id, speaker). Other ids and paths pass through unchanged."""
+    v = find(voice)
+    return (v.model, v.speaker) if v else (voice, None)
 
 
 def data_dir() -> Path:
@@ -90,6 +93,7 @@ def kokoro_paths() -> tuple[Path, Path]:
 
 
 def is_installed(voice_id: str) -> bool:
+    voice_id = resolve(voice_id)[0]
     if voice_id.startswith("kokoro:"):
         return all(p.exists() for p in kokoro_paths())
     return all(p.exists() for p in piper_paths(voice_id))
@@ -152,14 +156,14 @@ def _download_piper(voice_id: str, quiet: bool) -> None:
 
 
 def download(voice_id: str, quiet: bool = False) -> None:
-    v = find(voice_id)
+    voice_id = resolve(voice_id)[0]
     if voice_id.startswith("kokoro:"):
         model, voices = kokoro_paths()
         for path in (model, voices):
             if not path.exists():
                 _fetch(f"{KOKORO}/{path.name}", path, quiet)
         return
-    if v is None and voice_id.count("-") < 2:
+    if voice_id.count("-") < 2:
         raise ValueError(f"unknown voice '{voice_id}'. See: readaloud voices")
     if not is_installed(voice_id):
         _download_piper(voice_id, quiet)
@@ -167,6 +171,8 @@ def download(voice_id: str, quiet: bool = False) -> None:
 
 def load_engine(voice: str, language: str, speaker: int | None = None, auto_download: bool = True):
     """Build an engine from a catalog id, any Piper voice id, ``kokoro:<voice>`` or a path to a .onnx file."""
+    voice, catalog_speaker = resolve(voice)
+    speaker = speaker if speaker is not None else catalog_speaker
     if voice.endswith(".onnx") and Path(voice).exists():
         from .engines.piper import PiperEngine
         return PiperEngine(voice, speaker=speaker)

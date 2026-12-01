@@ -17,7 +17,7 @@ A web app that reads EPUB books aloud on a phone, tablet or computer. You instal
 2. Install it: on Android, menu ⋮ → *Install app* / *Add to Home screen*; on iPhone, Share → *Add to Home Screen*.
 3. Tap **+ Add an EPUB book** and pick the file. Convert PDFs first with `pdf2epub`.
 4. Press ▶. Tap any paragraph to start reading from there. The current paragraph is highlighted and followed on screen.
-5. In ⚙ you can pick the voice, speed, pause length, footnotes, and whether the screen stays on.
+5. In ⚙ you can pick the voice from a short list of the device's best voices for the book's language (Spanish or English), with **▶ Listen** to try each one. *Show all voices* lists every voice. You can also set the speed, the pause length, footnotes, and whether the screen stays on.
 
 **Offline voices.** Voices marked "online" in the list need internet. To get offline voices:
 - Android: *Settings → Accessibility → Text-to-speech output → Preferred engine (Speech Services by Google) → Install voice data → Spanish*.

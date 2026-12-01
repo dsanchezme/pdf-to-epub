@@ -33,13 +33,13 @@ pip install ".[piper]"          # from the repository root; add kokoro for the K
 readaloud voices                # list the recommended voices
 ```
 
-The first time you use a voice, it is downloaded (60–120 MB) into your user data folder. After that, everything works offline. To prepare a machine before going offline, run `readaloud download es_ES-davefx-medium`.
+The first time you use a voice, it is downloaded (60–120 MB for Piper voices, 330 MB once for all Kokoro voices) into your user data folder. After that, everything works offline. To prepare a machine before going offline, run `readaloud download es-male es-female`.
 
 ## Usage
 
 ```bash
 readaloud convert book.epub                    # book.audio/: folders, MP3 files, playlist, report
-readaloud convert book.pdf --voice es_MX-claude-high --rate 1.1
+readaloud convert book.pdf --voice es-female --rate 1.1
 readaloud convert book.epub --format m4b       # a single audiobook file with chapter marks
 readaloud convert book.epub --chapters 5 --limit 40   # a quick preview of the 5th chapter
 readaloud play book.epub --chapters 3          # read aloud through the speakers
@@ -72,17 +72,20 @@ If a run is interrupted, run the same command again: finished files are kept, an
 
 ### Voices
 
-| Voice | Language | Notes |
-|---|---|---|
-| `es_ES-davefx-medium` (default for Spanish) | Castilian Spanish, male | CC0 |
-| `es_ES-sharvard-medium` | Castilian Spanish, `--speaker 0` male, `--speaker 1` female | CC BY 3.0 |
-| `es_MX-claude-high` | Mexican Spanish, female | Apache-2.0 |
-| `es_MX-ald-medium` | Mexican Spanish, male | Unlicense |
-| `es_AR-daniela-high` | Argentine Spanish, female | CC BY-SA 4.0 |
-| `kokoro:ef_dora`, `kokoro:em_alex` | Spanish (Kokoro) | Apache-2.0; slower to generate |
-| `en_US-ryan-high` (default for English), `en_GB-alan-medium`, `en_GB-cori-high`, `kokoro:af_heart` … | English | see `readaloud voices` |
+A short list to choose from, two male and two female voices per language (`readaloud voices`):
 
-Any other [Piper voice](https://huggingface.co/rhasspy/piper-voices) id works too, as does a path to a `.onnx` file. `--dialogue-voice` adds a second voice for the dialogue, and the narrator keeps the first one.
+| `--voice` | Voice | Speed to generate |
+|---|---|---|
+| `es-male` (default for Spanish) | Castilian Spanish, male (Piper davefx, CC0) | fast |
+| `es-male-2` | Spanish, male (Kokoro em_alex, Apache-2.0) | about 6× slower |
+| `es-female` | Mexican Spanish, female (Piper claude, Apache-2.0) | fast |
+| `es-female-2` | Spanish, female (Kokoro ef_dora, Apache-2.0) | about 6× slower |
+| `en-male` (default for English) | US English, male (Piper ryan, CC BY 4.0) | fast |
+| `en-male-2` | US English, male (Kokoro am_michael, Apache-2.0) | about 6× slower |
+| `en-female` | US English, female (Kokoro af_heart, Apache-2.0) | about 6× slower |
+| `en-female-2` | British English, female (Piper cori, public domain) | fast |
+
+The language comes from the book (or `--lang es|en`). Any other [Piper voice](https://huggingface.co/rhasspy/piper-voices) id, `kokoro:<name>` or a path to a `.onnx` file also works. `--dialogue-voice` adds a second voice for the dialogue, and the narrator keeps the first one.
 
 Piper generates about 30 times faster than real time on an ordinary laptop, so a 15-hour book takes roughly half an hour.
 

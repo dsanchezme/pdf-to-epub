@@ -6,7 +6,7 @@
     readaloud analyze book.epub                 # report only: structure, dialogue, words to check
     readaloud say "¿Qué te pasa?" -o test.wav --lang es
     readaloud voices                            # list recommended free voices
-    readaloud download es_MX-claude-high
+    readaloud download es-female
 """
 
 from __future__ import annotations
@@ -167,9 +167,11 @@ def cmd_voices(args) -> int:
         if args.lang and v.language != args.lang:
             continue
         mark = "✓" if is_installed(v.id) else " "
-        default = " (default)" if DEFAULTS.get(v.language) == v.id else ""
-        print(f"{mark} {v.id:24} {v.language}  {v.gender:11} {v.quality:6}  {v.license:34} {v.note}{default}")
-    print("\n✓ = installed. Any other Piper voice id or a path to a .onnx file also works with --voice.")
+        default = "  (default)" if DEFAULTS.get(v.language) == v.id else ""
+        print(f"{mark} {v.id:12} {v.gender:7} {v.description:42} {v.license}{default}")
+    print("\n✓ = downloaded. Use with --voice, e.g. --voice es-female.")
+    print("Any other Piper voice id (https://huggingface.co/rhasspy/piper-voices), kokoro:<name>, "
+          "or a path to a .onnx file also works.")
     return 0
 
 
@@ -191,7 +193,7 @@ def _common(p: argparse.ArgumentParser, book: bool = True) -> None:
                        help="dialogue convention (default: detected from the book)")
         p.add_argument("--pdf-config", help="pdf2epub settings file, for PDF input")
     p.add_argument("--lang", help="language code (default: from the book)")
-    p.add_argument("--voice", help="voice id (see 'readaloud voices'), kokoro:<name>, or a .onnx path")
+    p.add_argument("--voice", help="voice: es-male, es-male-2, es-female, es-female-2, en-male, en-female… (see 'readaloud voices')")
     p.add_argument("--speaker", type=int, help="speaker number for multi-speaker voices")
     p.add_argument("--dialogue-voice", help="optional second voice for dialogue")
     p.add_argument("--dialogue-speaker", type=int)
