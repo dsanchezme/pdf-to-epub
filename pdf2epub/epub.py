@@ -15,7 +15,7 @@ from pathlib import Path
 import pymupdf
 
 from .structure import Block, Builder, Section, fix_letterspacing
-from .text import Stats, join_lines, plain, runs_to_html
+from .text import Stats, apply_corrections, join_lines, plain, runs_to_html
 
 LABELS = {
     "es": {"cover": "Cubierta", "title": "Portada", "toc": "Índice", "notes": "Notas", "start": "Inicio"},
@@ -102,6 +102,9 @@ class Renderer:
         self.config = config
         self.labels = LABELS.get(meta.language.split("-")[0], LABELS["en"])
         self.stats = stats or Stats()
+        # user-approved text fixes from the settings file (see proofreading)
+        self.corrections = [c for c in config.get("corrections", []) if c.get("apply")]
+        self.correction_hits: dict[int, int] = {}
         self.files: list[OutFile] = []
         self.images: dict[str, tuple[bytes, str]] = {}
         self.nav: list[tuple[int, str, str]] = []  # (level, title, href)
@@ -138,7 +141,9 @@ class Renderer:
         return name
 
     def inline(self, lines, **kw) -> str:
-        return runs_to_html(join_lines(lines, self.note_lookup, self.stats, **kw))
+        runs = join_lines(lines, self.note_lookup, self.stats, **kw)
+        runs = apply_corrections(runs, self.corrections, self.correction_hits)
+        return runs_to_html(runs)
 
     # ---------------------------------------------------------------- render
     def render(self) -> None:

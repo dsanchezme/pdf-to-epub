@@ -29,5 +29,18 @@ jobs:
           curl -sSL -o epubcheck.zip https://github.com/w3c/epubcheck/releases/download/v5.1.0/epubcheck-5.1.0.zip
           unzip -q epubcheck.zip
           echo "EPUBCHECK_JAR=$PWD/epubcheck-5.1.0/epubcheck.jar" >> "$GITHUB_ENV"
-      - name: Test (includes epubcheck validation and M4B chapter checks)
+      - name: Cache LanguageTool
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/reading-tools
+          key: languagetool-6.5
+      - name: Download LanguageTool (free, runs locally for the proofreading tests)
+        run: |
+          mkdir -p ~/.cache/reading-tools
+          if [ ! -d ~/.cache/reading-tools/LanguageTool-6.5 ]; then
+            curl -sSL -o /tmp/lt.zip https://languagetool.org/download/LanguageTool-6.5.zip
+            unzip -q /tmp/lt.zip -d ~/.cache/reading-tools
+          fi
+          echo "LANGUAGETOOL_HOME=$HOME/.cache/reading-tools/LanguageTool-6.5" >> "$GITHUB_ENV"
+      - name: Test (includes epubcheck validation, LanguageTool and M4B chapter checks)
         run: pytest -q
