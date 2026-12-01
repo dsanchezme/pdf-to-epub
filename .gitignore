@@ -11,3 +11,4 @@ epubcheck*/
 epubcheck*.zip
 # books are not committed
 *.pdf
+site/
