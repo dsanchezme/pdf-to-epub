@@ -1,65 +1,65 @@
 # pdf-to-epub
 
-Convierte libros en PDF en **EPUB 3 adaptables** (texto que fluye, no páginas fijas), pensados para leer cómodamente en teléfonos, tablets y lectores de tinta electrónica.
+Convert PDF books into **reflowable EPUB 3**, where text flows to fit the screen instead of being locked to fixed pages. The output is built for comfortable reading on phones, tablets and e-ink readers.
 
-La herramienta **mide cada PDF** antes de convertirlo y decide a partir de esas medidas, en vez de aplicar reglas fijas. Al final entrega un **informe de diagnóstico con propuestas** y un archivo de ajustes que puedes editar para afinar el resultado.
+Before converting, the tool **measures each PDF** and bases its decisions on those measurements instead of fixed rules. It then writes a **diagnostic report with suggestions** and a settings file you can edit to fine-tune the result.
 
-Todo es software libre y gratuito: Python, [PyMuPDF](https://pymupdf.readthedocs.io/) y [EPUBCheck](https://www.w3.org/publishing/epubcheck/). No usa servicios de pago ni APIs externas.
+Everything is free and open source: Python, [PyMuPDF](https://pymupdf.readthedocs.io/) and [EPUBCheck](https://www.w3.org/publishing/epubcheck/). No paid services or external APIs are used.
 
-## Qué hace
+## What it does
 
-| Problema del PDF | Qué hace la herramienta |
+| PDF problem | What the tool does |
 |---|---|
-| Cabeceras, pies y números de página | Detecta el texto que se repite en los bordes de las páginas y aprende la numeración del libro. Así no borra un año en la portada ni el número de capítulo sobre un título. |
-| Líneas cortadas y palabras con guion | Reconstruye los párrafos usando la sangría, el interlineado y la prueba tipográfica de "¿cabía la siguiente palabra en esta línea?". Une las palabras partidas y, con el vocabulario del propio libro, distingue un corte de una palabra compuesta. |
-| Párrafos partidos entre páginas | Los une cuando la página siguiente continúa el mismo párrafo. |
-| Títulos | Clasifica los estilos (tamaño, negrita, alineación) que funcionan como títulos y les asigna niveles. Genera capítulos, un índice navegable anidado y la NCX para lectores antiguos. |
-| Índice impreso | Lo detecta (líneas con puntos y número de página) y lo sustituye por el índice navegable. |
-| Notas al pie | Detecta las llamadas en superíndice y el texto de la nota al pie de la página. Las enlaza en ambos sentidos (los lectores compatibles las muestran como ventana emergente). |
-| Cursivas y negritas | Se conservan como `<em>` y `<strong>`. |
-| Citas, versos, listas | El texto más pequeño o con sangría queda como cita. Si sus líneas son cortas se conservan los saltos de verso. |
-| Separadores de escena (`* * *`) | Se conservan centrados. |
-| Portada y preliminares | Usa la imagen de portada si existe. La portada interior y la dedicatoria se mantienen centradas, cada una en su propia página. |
-| Imágenes | Se extraen y se adaptan al ancho de la pantalla. |
-| Texto en letras espaciadas (`L O S  P A D R E S`) | Se recompone (`LOS PADRES`). |
+| Running heads, footers, page numbers | Finds text that repeats at the page edges and learns the book's page numbering. Because of this, it won't delete a year on the title page or a chapter number above a heading. |
+| Broken lines and hyphenated words | Rebuilds paragraphs from the indent, the line spacing and the typesetter's test "would the next word have fit on this line?". It joins words that were split at a line end, and uses the book's own vocabulary to tell a split word from a real compound. |
+| Paragraphs split across pages | Joins them when the next page continues the same paragraph. |
+| Headings | Ranks the styles (size, bold, alignment) that act as headings and gives each a level. It produces chapters, a nested navigable table of contents and an NCX for older readers. |
+| Printed table of contents | Detects it (dot leaders and page numbers) and replaces it with the navigable one. |
+| Footnotes | Finds the superscript markers and the note text at the bottom of the page, and links them both ways. Readers that support it show the note as a pop-up. |
+| Italics and bold | Kept as `<em>` and `<strong>`. |
+| Quotes, verse, lists | Smaller or indented text becomes a block quote. Short lines keep their line breaks, as verse. |
+| Scene breaks (`* * *`) | Kept and centered. |
+| Cover and front matter | Uses the cover image when there is one. The title page and the dedication stay centered, each on its own page. |
+| Images | Extracted and scaled to the screen width. |
+| Letter-spaced text (`L O S  P A D R E S`) | Rebuilt (`LOS PADRES`). |
 
-La hoja de estilos usa solo unidades relativas y no fija colores, para que el lector aplique su tamaño de letra, sus márgenes y el modo noche.
+The stylesheet uses only relative units and sets no colors, so the reader's own font size, margins and night mode all apply.
 
-## Uso
-
-```bash
-pip install .            # o: pip install -e ".[dev]" para desarrollar
-pdf2epub libro.pdf       # crea libro.epub y la carpeta libro.report/
-```
-
-Opciones útiles:
+## Usage
 
 ```bash
-pdf2epub libro.pdf -o salida.epub --title "Título" --author "Autor" --lang es
-pdf2epub libro.pdf --check            # valida además con epubcheck
-pdf2epub libro.pdf --config ajustes.json
+pip install .            # or: pip install -e ".[dev]" for development
+pdf2epub book.pdf        # creates book.epub and the folder book.report/
 ```
 
-Para `--check` necesitas Java y EPUBCheck. Puedes tener `epubcheck` en el PATH o definir `EPUBCHECK_JAR=/ruta/epubcheck.jar`.
+Useful options:
 
-## Informe y ajustes
+```bash
+pdf2epub book.pdf -o out.epub --title "Title" --author "Author" --lang es
+pdf2epub book.pdf --check            # also validate with epubcheck
+pdf2epub book.pdf --config settings.json
+```
 
-En `<salida>.report/` encontrarás:
+`--check` needs Java and EPUBCheck. Either put `epubcheck` on your PATH or set `EPUBCHECK_JAR=/path/to/epubcheck.jar`.
 
-- `report.md`: el resumen legible. Incluye la fuente y el tamaño del texto base, los márgenes, las páginas especiales, las cabeceras eliminadas, los títulos por nivel, las notas, las palabras unidas y el **porcentaje de texto conservado**. Este último comprueba que ninguna letra del PDF se perdió.
-- `report.json`: lo mismo en formato máquina.
-- `suggested-config.json`: los valores detectados, listos para editar.
+## Report and settings
 
-El diagnóstico avisa, entre otras cosas, de:
+`<output>.report/` contains:
 
-- páginas escaneadas sin texto (sugiere OCR gratuito con `ocrmypdf`),
-- títulos no detectados o posibles títulos omitidos,
-- notas sin enlazar,
-- palabras unidas dudosas,
-- párrafos sospechosamente largos,
-- pérdida de texto.
+- `report.md`: a readable summary. It lists the body font and size, the margins, special pages, removed running heads, headings by level, footnotes, joined words and the **percentage of text kept**. That percentage checks that no letter from the PDF was lost.
+- `report.json`: the same data, machine-readable.
+- `suggested-config.json`: the detected values, ready to edit.
 
-### Claves de `--config`
+The diagnostics flag, among other things:
+
+- scanned pages with no text (it suggests free OCR with `ocrmypdf`),
+- headings that weren't detected, or lines that may be missed headings,
+- unlinked footnotes,
+- uncertain word joins,
+- suspiciously long paragraphs,
+- text loss.
+
+### `--config` keys
 
 ```json
 {
@@ -77,36 +77,47 @@ El diagnóstico avisa, entre otras cosas, de:
 }
 ```
 
-- Las páginas se numeran desde 1. Los rangos se escriben como `"3-5"`.
-- Los estilos se escriben como `<tamaño>[B][I]`. Por ejemplo, `18.0B` es 18 pt en negrita. La tabla de estilos de `report.md` muestra cuáles existen en tu libro.
+- Pages are numbered from 1, and ranges are written as `"3-5"`.
+- Styles are written as `<size>[B][I]`. For example, `18.0B` means 18 pt bold. The style table in `report.md` lists the styles your book uses.
 
-## Arquitectura
+## Architecture
 
 ```
 pdf2epub/
-  extract.py    PDF → líneas visuales con estilo (fuente, tamaño, negrita, cursiva, posición) e imágenes
-  analyze.py    medidas del documento: texto base, márgenes por página par/impar, sangría, interlineado,
-                cabeceras/pies/folios, tipos de página (cubierta, preliminares, índice), notas, estilos de título
-  structure.py  líneas → modelo del libro: secciones, títulos, párrafos, citas/versos, escenas, imágenes, notas
-  text.py       texto en línea: unión de líneas, guiones, cursivas/negritas, llamadas de nota
-  epub.py       XHTML + CSS para pantallas pequeñas + OPF/nav/NCX → .epub (EPUB 3, compatible con lectores EPUB 2)
-  report.py     diagnóstico, propuestas y ajustes sugeridos
-  cli.py        línea de comandos
+  extract.py    PDF → visual lines with style (font, size, bold, italic, position) and images
+  analyze.py    document measurements: body text, margins for even/odd pages, indent, line spacing,
+                running heads/footers/page numbers, page kinds (cover, front matter, TOC), footnotes, heading styles
+  structure.py  lines → book model: sections, headings, paragraphs, quotes/verse, scene breaks, images, notes
+  text.py       inline text: line joining, hyphenation, italics/bold, note markers
+  epub.py       XHTML + small-screen CSS + OPF/nav/NCX → .epub (EPUB 3, works on EPUB 2 readers)
+  report.py     diagnostics, suggestions and suggested settings
+  cli.py        command line
 ```
 
-## Pruebas
+## Tests
 
 ```bash
 pytest
 ```
 
-Las pruebas generan un PDF sintético con cabeceras, folios, palabras partidas, una nota al pie, cursivas, versos, un separador de escena y un párrafo que cruza de página. Comprueban cada caso y validan el EPUB con EPUBCheck cuando está disponible. GitHub Actions las ejecuta en cada cambio.
+The tests build a synthetic PDF and check each feature the tool handles:
 
-## Limitaciones conocidas
+- running heads and page numbers,
+- split words,
+- a footnote,
+- italics,
+- verse,
+- a scene break,
+- a paragraph that crosses a page,
+- a year on the title page.
 
-- Los PDF escaneados necesitan OCR previo (`ocrmypdf`, gratuito).
-- La maquetación a varias columnas, las tablas complejas y las fórmulas matemáticas aún no se reconstruyen de forma específica.
+When EPUBCheck is available, the tests also validate the EPUB with it. GitHub Actions runs them on every change.
 
-## Licencia
+## Known limitations
 
-PyMuPDF se distribuye bajo AGPL-3.0, así que este proyecto usa la misma licencia. Su uso es gratuito.
+- Scanned PDFs need OCR first (`ocrmypdf`, free).
+- Multi-column layouts, complex tables and math are not yet rebuilt with dedicated handling.
+
+## License
+
+PyMuPDF is licensed under AGPL-3.0, so this project uses the same license. It is free to use.

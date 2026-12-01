@@ -110,7 +110,6 @@ class Page:
     kind: str = "content"  # content | cover | front | toc | skip
 
 
-_WS = re.compile(r"[ \t ]+")
 
 
 def extract(pdf_path: str) -> tuple[list[Page], dict]:
@@ -136,7 +135,7 @@ def extract(pdf_path: str) -> tuple[list[Page], dict]:
                     continue
                 spans = []
                 for s in ln["spans"]:
-                    t = s["text"].replace("­", "­")
+                    t = s["text"]
                     if not t:
                         continue
                     x0, y0, x1, y1 = s["bbox"]

@@ -62,31 +62,31 @@ def build_report(pdf: str, out: str, pages: list[Page], layout: Layout, sections
     if scanned:
         sev = "error" if len(scanned) > 0.5 * len(pages) else "warning"
         issue(sev, "scanned-pages",
-              f"{len(scanned)} página(s) no tienen texto, solo imagen (¿escaneadas?). Aplica OCR gratuito "
-              f"con `ocrmypdf --language spa entrada.pdf salida.pdf` y vuelve a convertir.",
+              f"{len(scanned)} page(s) contain only an image and no text (scanned?). Run free OCR "
+              f"with `ocrmypdf --language <lang> in.pdf out.pdf` and convert again.",
               pages=_pages_to_ranges(scanned))
 
     if not layout.heading_levels:
         issue("warning", "no-headings",
-              "No se detectaron estilos de título. El libro quedará sin índice navegable. Define "
-              "`heading_styles` en el archivo de ajustes (ver estilos en `styles`).")
+              "No heading styles were detected, so the book has no navigable table of contents. "
+              "Set `heading_styles` in the settings file (see the style table).")
 
     if stats.unmatched_markers:
         issue("warning", "unmatched-note-markers",
-              f"{stats.unmatched_markers} llamada(s) de nota sin texto de nota en la misma página; "
-              "se muestran como superíndice sin enlace.")
+              f"{stats.unmatched_markers} note marker(s) have no note text on the same page; "
+              "they are shown as plain superscripts.")
     if notes and linked < notes:
         issue("info", "notes-without-reference",
-              f"{notes - linked} nota(s) al pie sin llamada localizada en el texto; se incluyen sin enlace de retorno.")
+              f"{notes - linked} footnote(s) have no marker in the text; they are included without a back link.")
 
     if stats.uncertain:
         top = sorted(stats.uncertain.items(), key=lambda kv: -kv[1])[:40]
         issue("info", "uncertain-dehyphenation",
-              f"{len(stats.uncertain)} palabra(s) partidas a final de línea se unieron, pero la palabra unida no "
-              "aparece en otra parte del libro y sus dos mitades sí. Revisa que sean correctas.", words=[w for w, _ in top])
+              f"{len(stats.uncertain)} word(s) split at a line end were joined, but the joined word appears "
+              "nowhere else in the book while both halves do. Check that they are correct.", words=[w for w, _ in top])
     if stats.kept_hyphen:
         issue("info", "kept-hyphens",
-              "Guiones de fin de línea conservados (palabras compuestas o seguidas de mayúscula).",
+              "Line-end hyphens kept (compound words, or followed by a capital letter).",
               words=sorted(stats.kept_hyphen)[:40])
 
     # paragraph shape analysis
@@ -110,15 +110,15 @@ def build_report(pdf: str, out: str, pages: list[Page], layout: Layout, sections
                 possible_headings.append({"page": b.lines[0].page + 1, "text": t, "style": b.lines[0].style_key()})
     if long_paras:
         issue("warning", "long-paragraphs",
-              f"{len(long_paras)} párrafo(s) muy largos (>3500 caracteres): podría faltar algún salto de párrafo.",
+              f"{len(long_paras)} very long paragraph(s) (>3500 characters): a paragraph break may be missing.",
               pages=sorted(set(long_paras))[:30])
     if para_lengths and single_line > 0.6 * len(para_lengths) and len(para_lengths) > 50:
         issue("warning", "line-per-paragraph",
-              "La mayoría de los párrafos tienen una sola línea: el PDF podría no usar sangría ni espacio entre "
-              "párrafos. Revisa `indent` en el archivo de ajustes.")
+              "Most paragraphs are a single line: the PDF may use neither indents nor spacing between "
+              "paragraphs. Check `indent` in the settings file.")
     if possible_headings:
         issue("info", "possible-missed-headings",
-              "Líneas cortas centradas que podrían ser títulos. Si lo son, añade su estilo a `heading_styles`.",
+              "Short centered lines that may be headings. If they are, add their style to `heading_styles`.",
               samples=possible_headings)
 
     # integrity: every letter/digit kept on content pages must reach the EPUB
@@ -132,14 +132,14 @@ def build_report(pdf: str, out: str, pages: list[Page], layout: Layout, sections
     coverage = out_chars / src if src else 1.0
     if coverage < 0.995:
         issue("warning", "text-loss",
-              f"El EPUB contiene el {coverage:.1%} de los caracteres del PDF: podría haberse perdido texto.")
+              f"The EPUB contains {coverage:.1%} of the PDF's characters: some text may have been lost.")
 
     big_sections = [(s.title or f"#{i}", sum(len(ln.text) for b in s.blocks for ln in b.lines))
                     for i, s in enumerate(sections)]
     huge = [t for t, n in big_sections if n > 150_000]
     if huge:
         issue("info", "large-sections",
-              "Hay secciones muy largas; en lectores lentos tardan en abrir. Considera subir `split_level`.",
+              "Some sections are very long and open slowly on low-end readers. Consider raising `split_level`.",
               sections=huge[:10])
 
     # style inventory (helps writing heading_styles by hand)
@@ -156,8 +156,8 @@ def build_report(pdf: str, out: str, pages: list[Page], layout: Layout, sections
                "heading_level": layout.heading_levels.get(k)} for k, n in style_counter.most_common(25)]
 
     suggested = {
-        "_comment": "Ajustes detectados automáticamente. Edita y vuelve a ejecutar con --config. "
-                    "Páginas en numeración 1-based; rangos como \"3-5\".",
+        "_comment": "Automatically detected settings. Edit and re-run with --config. "
+                    "Pages are 1-based; ranges look like \"3-5\".",
         "metadata": {"title": renderer.meta.title, "author": renderer.meta.author,
                      "language": renderer.meta.language},
         "body_size": layout.body_size,
@@ -213,35 +213,35 @@ def write_report(rep: dict, report_dir: str) -> None:
 def to_markdown(rep: dict) -> str:
     L = rep["layout"]
     lines = [
-        f"# Informe de conversión",
+        "# Conversion report",
         "",
-        f"- Entrada: `{Path(rep['input']).name}` ({rep['pages']} páginas)",
-        f"- Salida: `{Path(rep['output']).name}`",
-        f"- Texto base: {L['body_font']} {L['body_size']} pt, sangría {L['paragraph_indent']} pt, "
-        f"interlineado {L['line_spacing']} pt",
-        f"- Párrafos: {rep['paragraphs']['count']} (media {rep['paragraphs']['avg_chars']} caracteres)",
-        f"- Notas al pie: {rep['footnotes']['found']} ({rep['footnotes']['linked']} enlazadas)",
-        f"- Guiones de fin de línea: {rep['dehyphenation']['joined']} unidos, {rep['dehyphenation']['kept']} "
-        f"conservados, {rep['dehyphenation']['uncertain']} dudosos",
-        f"- Imágenes: {rep['images']}",
-        f"- Texto conservado: {rep['text_coverage']:.2%} de los caracteres del PDF (sin cabeceras ni folios)",
+        f"- Input: `{Path(rep['input']).name}` ({rep['pages']} pages)",
+        f"- Output: `{Path(rep['output']).name}`",
+        f"- Body text: {L['body_font']} {L['body_size']} pt, indent {L['paragraph_indent']} pt, "
+        f"line spacing {L['line_spacing']} pt",
+        f"- Paragraphs: {rep['paragraphs']['count']} (average {rep['paragraphs']['avg_chars']} characters)",
+        f"- Footnotes: {rep['footnotes']['found']} ({rep['footnotes']['linked']} linked)",
+        f"- Line-end hyphens: {rep['dehyphenation']['joined']} joined, {rep['dehyphenation']['kept']} "
+        f"kept, {rep['dehyphenation']['uncertain']} uncertain",
+        f"- Images: {rep['images']}",
+        f"- Text kept: {rep['text_coverage']:.2%} of the PDF's characters (excluding running heads and page numbers)",
         "",
-        "## Páginas especiales",
+        "## Special pages",
         "",
     ]
-    names = {"cover": "Cubierta", "front": "Preliminares", "toc": "Índice impreso (se sustituye por el índice "
-             "navegable)", "skip": "Omitidas"}
+    names = {"cover": "Cover", "front": "Front matter", "toc": "Printed table of contents (replaced by the "
+             "navigable one)", "skip": "Skipped"}
     for k, v in rep["page_kinds"].items():
         lines.append(f"- {names.get(k, k)}: {', '.join(map(str, v))}")
-    lines += ["", "## Cabeceras, pies y números de página eliminados", ""]
+    lines += ["", "## Removed running heads, footers and page numbers", ""]
     for t, n in rep["removed_running_text"].items():
         lines.append(f"- `{t}` × {n}")
-    lines += ["", "## Títulos", ""]
+    lines += ["", "## Headings", ""]
     for lvl, h in rep["headings"].items():
-        lines.append(f"- Nivel {lvl}: {h['count']} — ej.: " + "; ".join(h["samples"][:4]))
-    lines += ["", "## Diagnóstico y propuestas", ""]
+        lines.append(f"- Level {lvl}: {h['count']} (e.g. " + "; ".join(h["samples"][:4]) + ")")
+    lines += ["", "## Diagnostics and suggestions", ""]
     if not rep["issues"]:
-        lines.append("Sin problemas detectados.")
+        lines.append("No problems found.")
     for it in rep["issues"]:
         icon = {"error": "❌", "warning": "⚠️", "info": "ℹ️"}[it["severity"]]
         lines.append(f"- {icon} **{it['code']}**: {it['message']}")
@@ -251,11 +251,11 @@ def to_markdown(rep: dict) -> str:
         if "samples" in it:
             for smp in it["samples"][:10]:
                 lines.append(f"  - p.{smp['page']} `{smp['style']}`: {smp['text']}")
-    lines += ["", "## Estilos de texto encontrados", "", "| estilo | caracteres | nivel de título | ejemplo |",
+    lines += ["", "## Text styles found", "", "| style | characters | heading level | example |",
               "|---|---|---|---|"]
     for s in rep["styles"]:
         ex = s["example"].replace("|", "\\|")
         lines.append(f"| `{s['style']}` | {s['chars']} | {s['heading_level'] or ''} | {ex} |")
-    lines += ["", "El archivo `suggested-config.json` contiene los valores detectados; edítalo y vuelve a "
-              "ejecutar con `--config suggested-config.json` para ajustar la conversión.", ""]
+    lines += ["", "`suggested-config.json` holds the detected values. Edit it and re-run with "
+              "`--config suggested-config.json` to tune the conversion.", ""]
     return "\n".join(lines)
