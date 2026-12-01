@@ -30,6 +30,9 @@ class Voice:
     description: str
     license: str
     speaker: int | None = None
+    # Piper sampling: more variation in intonation (noise) and in phoneme timing (noise_w) sounds less flat
+    noise_scale: float | None = None
+    noise_w: float | None = None
 
     @property
     def engine(self) -> str:
@@ -39,7 +42,8 @@ class Voice:
 # A short, curated list: two male and two female voices per language. Any other
 # Piper voice id, kokoro:<name> or a path to a .onnx file also works with --voice.
 CATALOG: list[Voice] = [
-    Voice("es-male", "es_ES-davefx-medium", "es", "male", "Castilian Spanish, calm (Piper, fast)", "CC0"),
+    Voice("es-male", "es_ES-davefx-medium", "es", "male", "Castilian Spanish, expressive (Piper, fast)", "CC0",
+          noise_scale=0.8, noise_w=1.0),
     Voice("es-male-2", "kokoro:em_alex", "es", "male", "Spanish (Kokoro, slower to generate)", "Apache-2.0"),
     Voice("es-female", "es_MX-claude-high", "es", "female", "Mexican Spanish (Piper, fast)", "Apache-2.0"),
     Voice("es-female-2", "kokoro:ef_dora", "es", "female", "Spanish (Kokoro, slower to generate)", "Apache-2.0"),
@@ -171,8 +175,10 @@ def download(voice_id: str, quiet: bool = False) -> None:
 
 def load_engine(voice: str, language: str, speaker: int | None = None, auto_download: bool = True):
     """Build an engine from a catalog id, any Piper voice id, ``kokoro:<voice>`` or a path to a .onnx file."""
+    entry = find(voice)
     voice, catalog_speaker = resolve(voice)
     speaker = speaker if speaker is not None else catalog_speaker
+    tuning = {"noise_scale": entry.noise_scale, "noise_w": entry.noise_w} if entry else {}
     if voice.endswith(".onnx") and Path(voice).exists():
         from .engines.piper import PiperEngine
         return PiperEngine(voice, speaker=speaker)
@@ -186,7 +192,7 @@ def load_engine(voice: str, language: str, speaker: int | None = None, auto_down
         model, voices = kokoro_paths()
         return KokoroEngine(str(model), str(voices), voice.split(":", 1)[1], language)
     from .engines.piper import PiperEngine
-    return PiperEngine(str(piper_paths(voice)[0]), speaker=speaker)
+    return PiperEngine(str(piper_paths(voice)[0]), speaker=speaker, **tuning)
 
 
 __all__ = ["CATALOG", "Voice", "download", "load_engine", "default_voice", "is_installed", "data_dir"]

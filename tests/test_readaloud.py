@@ -402,3 +402,10 @@ def test_real_piper_voice(tmp_path):
     fast = audio.trim(engine.synthesize("¿Adónde vas tan temprano, Gerardo?", rate=1.5), engine.sample_rate)
     assert normal.size > engine.sample_rate  # more than a second of speech
     assert fast.size < normal.size * 0.8  # the rate reaches the voice
+
+
+def test_default_spanish_voice_uses_expressive_settings():
+    from readaloud.voices import DEFAULTS, find, resolve
+    v = find(DEFAULTS["es"])
+    assert resolve(DEFAULTS["es"]) == ("es_ES-davefx-medium", None)
+    assert (v.noise_scale, v.noise_w) == (0.8, 1.0)

@@ -76,7 +76,7 @@ A short list to choose from, two male and two female voices per language (`reada
 
 | `--voice` | Voice | Speed to generate |
 |---|---|---|
-| `es-male` (default for Spanish) | Castilian Spanish, male (Piper davefx, CC0) | fast |
+| `es-male` (default for Spanish) | Castilian Spanish, male, expressive settings (Piper davefx, CC0) | fast |
 | `es-male-2` | Spanish, male (Kokoro em_alex, Apache-2.0) | about 6× slower |
 | `es-female` | Mexican Spanish, female (Piper claude, Apache-2.0) | fast |
 | `es-female-2` | Spanish, female (Kokoro ef_dora, Apache-2.0) | about 6× slower |
