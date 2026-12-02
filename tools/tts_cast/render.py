@@ -110,10 +110,9 @@ for g in ("male", "female"):
         idx = round(AGE_RANK.get(people[0]["age"], 1) / 3 * (len(free) - 1))
         voice_of[people[0]["name"]] = free[idx]
     else:
-        step = max(1, len(free) // max(1, len(people)))
-        for i, c in enumerate(people):
-            if free:
-                voice_of[c["name"]] = free[min(i * step, len(free) - 1)]
+        # spread over the whole range, oldest on the deepest voice and youngest on the highest
+        for i, c in enumerate(people[:len(free)]):
+            voice_of[c["name"]] = free[round(i * (len(free) - 1) / max(1, min(len(people), len(free)) - 1))]
 names = {c["name"]: c["name"] for c in cast["characters"]}
 for c in cast["characters"]:
     for a in c.get("aliases", []):
