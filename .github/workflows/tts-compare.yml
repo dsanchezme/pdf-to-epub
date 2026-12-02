@@ -37,8 +37,11 @@ jobs:
         with: {python-version: "3.12"}
       - uses: actions/download-artifact@v4
         with: {name: davefx, path: out/davefx}
-      - run: pip install supertonic
-      - run: python tools/tts_compare/run_supertonic.py out/supertonic
+      - uses: actions/download-artifact@v4
+        continue-on-error: true
+        with: {name: supertonic, path: out/supertonic, run-id: 46903797814, github-token: "${{ github.token }}"}
+      - if: hashFiles('out/supertonic/supertonic-F5.wav') == ''
+        run: pip install supertonic && python tools/tts_compare/run_supertonic.py out/supertonic
       - run: |
           python -c "from huggingface_hub import hf_hub_download as d; print(open(d('Supertone/supertonic-3','README.md')).read()[:600])" || true
       - uses: actions/upload-artifact@v4
@@ -58,7 +61,7 @@ jobs:
       - run: |
           sudo apt-get update -q && sudo apt-get install -y espeak-ng
           pip install torch torchaudio --index-url https://download.pytorch.org/whl/cpu
-          pip install "neutts[llama]"
+          pip install "neutts[llama]" "torchao==0.12.0"
       - run: python tools/tts_compare/run_neutts.py out/neutts
       - run: |
           python -c "from huggingface_hub import hf_hub_download as d; print(open(d('neuphonic/neutts-nano-spanish-q4-gguf','README.md')).read()[:600])" || true
@@ -85,4 +88,4 @@ jobs:
           git config user.email "noreply@anthropic.com"
           git add tools/tts_compare/results
           git commit -m "Voice comparison results [skip ci]"
-          git push
+          git pull --rebase && git push
