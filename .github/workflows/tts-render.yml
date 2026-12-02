@@ -18,7 +18,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        family: [piper, supertonic]
+        family: [piper, supertonic, supertonic-all]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -26,7 +26,7 @@ jobs:
       - run: |
           sudo apt-get update -q && sudo apt-get install -y ffmpeg
           pip install ".[piper]" soundfile
-          if [ "${{ matrix.family }}" = supertonic ]; then pip install supertonic; fi
+          if [[ "${{ matrix.family }}" == supertonic* ]]; then pip install supertonic; fi
       - run: python tools/tts_cast/render.py out tools/tts_cast/cast-qwen3-4b.json ${{ matrix.family }}
       - run: ffmpeg -loglevel error -y -i out/multivoice-${{ matrix.family }}.wav -ac 1 -b:a 64k out/multivoice-${{ matrix.family }}.mp3
       - uses: actions/upload-artifact@v4

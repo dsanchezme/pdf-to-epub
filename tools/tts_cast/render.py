@@ -29,10 +29,11 @@ SR = 24000
 
 # emotion -> (speed, gain in dB, extra pause before in ms); intensity scales the change
 DELIVERY = {
-    "neutral": (1.0, 0, 0), "calm": (0.95, -1, 100), "angry": (1.08, 2.5, 0), "furious": (1.12, 4, 0),
-    "worried": (1.03, 0, 100), "afraid": (1.06, -1, 150), "sad": (0.9, -2, 300), "ashamed": (0.9, -3, 350),
-    "pleading": (0.95, 0, 150), "tender": (0.92, -2, 150), "joyful": (1.06, 1.5, 0), "surprised": (1.05, 2, 0),
-    "impatient": (1.1, 2, 0), "solemn": (0.88, -1, 400), "whispering": (0.9, -8, 250),
+    # loudness changes stay small: emotion shows in pace and pauses, not in a volume the listener must chase
+    "neutral": (1.0, 0, 0), "calm": (0.95, 0, 100), "angry": (1.08, 1.5, 0), "furious": (1.12, 2, 0),
+    "worried": (1.03, 0, 100), "afraid": (1.06, 0, 150), "sad": (0.9, 0, 300), "ashamed": (0.9, 0, 350),
+    "pleading": (0.95, 0, 150), "tender": (0.92, 0, 150), "joyful": (1.06, 1, 0), "surprised": (1.05, 1, 0),
+    "impatient": (1.1, 1, 0), "solemn": (0.88, 0, 400), "whispering": (0.9, -4, 250),
 }
 
 
@@ -54,7 +55,7 @@ class Supertonic:
 
 
 def candidates():
-    if family == "supertonic":
+    if family.startswith("supertonic"):
         from supertonic import TTS
         tts = TTS(auto_download=True)
         return {"male": [Supertonic(tts, f"M{i}") for i in range(1, 6)],
@@ -90,8 +91,14 @@ def median_pitch(wav: np.ndarray, sr: int) -> float:
 
 
 t0 = time.time()
-narrator = load_engine("es-male", "es")
 pool = candidates()
+if family == "supertonic-all":
+    # one engine for every voice; the narrator takes the clearest male voice of the comparison (M4: no word errors,
+    # mid pitch) and is left out of the characters' pool
+    narrator = next(v for v in pool["male"] if v.name.endswith("M4"))
+    pool["male"] = [v for v in pool["male"] if v is not narrator]
+else:
+    narrator = load_engine("es-male", "es")
 probe = "Ya tienes edad para saber que un caballo no se deja sudando al raso."
 pitch = {}
 for g, vs in pool.items():
@@ -129,7 +136,8 @@ for u in plan.chapters[0]:
     if u.role == "dialogue" and u.block not in dialogue_blocks:
         dialogue_blocks.append(u.block)
 
-level = audio.Leveller()
+levellers = {}   # one per voice: each voice is brought to the same loudness on its own
+loud = {}
 pieces, script = [], []
 t1 = time.time()
 for u in plan.chapters[0]:
@@ -143,7 +151,11 @@ for u in plan.chapters[0]:
     wav = engine.synthesize(u.text, u.rate * speed)
     wav = audio.resample(wav, engine.sample_rate, SR)
     wav = audio.fade(audio.trim(wav, SR), SR)
-    wav = level(wav) * (10 ** (gain / 20))
+    level = levellers.setdefault(engine.name, audio.Leveller())
+    wav = level(wav)
+    if wav.size:
+        loud.setdefault(who, []).append(float(np.sqrt(np.mean(wav ** 2))))
+    wav = wav * (10 ** (gain / 20))
     if before:
         pieces.append(audio.silence(before, SR))
     pieces += [wav, audio.silence(u.pause_ms, SR)]
@@ -155,6 +167,9 @@ sf.write(out / f"{tag}.wav", mix, SR)
 (out / f"{tag}.txt").write_text("\n".join(script) + "\n", encoding="utf-8")
 (out / f"{tag}.json").write_text(json.dumps({"load": round(t1 - t0, 1), "paragraphs": [
     {"seconds": len(mix) / SR, "compute": synth}], "pitch": pitch,
-    "casting": {k: v.name for k, v in voice_of.items()}}, indent=1))
+    "casting": {k: v.name for k, v in voice_of.items()},
+    "loudness_db": {k: round(20 * np.log10(np.median(v)), 1) for k, v in loud.items()}}, indent=1))
+print("loudness (dB, median per utterance, before emotion):",
+      {k: round(20 * np.log10(np.median(v)), 1) for k, v in loud.items()})
 print("\n".join(script))
 print(f"{len(mix) / SR:.1f} s of audio in {synth:.1f} s")
