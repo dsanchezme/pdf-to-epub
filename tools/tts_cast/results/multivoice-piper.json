@@ -1,19 +1,24 @@
 {
- "load": 7.6,
+ "load": 6.1,
  "paragraphs": [
   {
-   "seconds": 111.893,
-   "compute": 2.205065965652466
+   "seconds": 112.188,
+   "compute": 2.1992194652557373
   }
  ],
  "pitch": {
-  "piper:/home/runner/.local/share/reading-tools/voices/es_ES-carlfm-x_low/es_ES-carlfm-x_low.onnx": 125.98425196850394,
-  "piper:/home/runner/.local/share/reading-tools/voices/es_ES-sharvard-medium/es_ES-sharvard-medium.onnx": 200.45454545454547,
-  "piper:/home/runner/.local/share/reading-tools/voices/es_MX-claude-high/es_MX-claude-high.onnx": 175.0,
+  "piper:/home/runner/.local/share/reading-tools/voices/es_ES-carlfm-x_low/es_ES-carlfm-x_low.onnx": 128.0,
+  "piper:/home/runner/.local/share/reading-tools/voices/es_ES-sharvard-medium/es_ES-sharvard-medium.onnx": 193.42105263157896,
+  "piper:/home/runner/.local/share/reading-tools/voices/es_MX-claude-high/es_MX-claude-high.onnx": 172.265625,
   "piper:/home/runner/.local/share/reading-tools/voices/es_AR-daniela-high/es_AR-daniela-high.onnx": 182.23140495867767
  },
  "casting": {
   "Rodrigo": "piper:/home/runner/.local/share/reading-tools/voices/es_ES-carlfm-x_low/es_ES-carlfm-x_low.onnx",
   "Mart\u00edn": "piper:/home/runner/.local/share/reading-tools/voices/es_ES-sharvard-medium/es_ES-sharvard-medium.onnx"
+ },
+ "loudness_db": {
+  "narrator": -22.4,
+  "Rodrigo": -22.4,
+  "Mart\u00edn": -22.5
  }
 }

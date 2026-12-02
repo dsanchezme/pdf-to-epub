@@ -1,0 +1,29 @@
+{
+ "load": 27.9,
+ "paragraphs": [
+  {
+   "seconds": 116.358,
+   "compute": 70.44062995910645
+  }
+ ],
+ "pitch": {
+  "supertonic:M1": 122.1606648199446,
+  "supertonic:M2": 88.73239436619718,
+  "supertonic:M3": 99.10112359550561,
+  "supertonic:M5": 86.1328125,
+  "supertonic:F1": 185.2941176470588,
+  "supertonic:F2": 191.7391304347826,
+  "supertonic:F3": 177.10843373493975,
+  "supertonic:F4": 200.45454545454547,
+  "supertonic:F5": 168.9655172413793
+ },
+ "casting": {
+  "Rodrigo": "supertonic:M5",
+  "Mart\u00edn": "supertonic:M1"
+ },
+ "loudness_db": {
+  "narrator": -22.6,
+  "Rodrigo": -22.7,
+  "Mart\u00edn": -22.5
+ }
+}
