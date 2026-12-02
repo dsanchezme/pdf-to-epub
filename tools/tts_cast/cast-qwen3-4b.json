@@ -1,0 +1,110 @@
+{
+ "characters": [
+  {
+   "name": "Rodrigo",
+   "aliases": [
+    "el viejo",
+    "el anciano",
+    "padre"
+   ],
+   "gender": "male",
+   "age": "old",
+   "voice": "authoritative, harsh, commanding, with a deep and rough tone, showing experience and anger"
+  },
+  {
+   "name": "Martín",
+   "aliases": [
+    "el muchacho"
+   ],
+   "gender": "male",
+   "age": "young",
+   "voice": "young, hesitant, broken, with a soft and trembling tone, showing guilt and fear"
+  }
+ ],
+ "lines": [
+  {
+   "line": 1,
+   "speaker": "Rodrigo",
+   "emotion": "angry",
+   "intensity": 3,
+   "evidence": "he is shouting, using strong language, and hitting the door with his staff"
+  },
+  {
+   "line": 2,
+   "speaker": "Martín",
+   "emotion": "calm",
+   "intensity": 1,
+   "evidence": "he responds calmly, with a soft voice, and is not upset by the father's outburst"
+  },
+  {
+   "line": 3,
+   "speaker": "Rodrigo",
+   "emotion": "angry",
+   "intensity": 3,
+   "evidence": "he is scolding his son, using harsh language, and is very upset"
+  },
+  {
+   "line": 4,
+   "speaker": "Martín",
+   "emotion": "sad",
+   "intensity": 2,
+   "evidence": "his voice is broken, and he is speaking in a low tone, showing deep regret"
+  },
+  {
+   "line": 5,
+   "speaker": "Rodrigo",
+   "emotion": "angry",
+   "intensity": 3,
+   "evidence": "he is yelling at his son, using strong language, and is very upset"
+  },
+  {
+   "line": 6,
+   "speaker": "Martín",
+   "emotion": "sad",
+   "intensity": 2,
+   "evidence": "he is speaking in a low tone, showing deep regret, and is not trying to defend himself"
+  },
+  {
+   "line": 7,
+   "speaker": "Rodrigo",
+   "emotion": "angry",
+   "intensity": 3,
+   "evidence": "he is yelling at his son, using strong language, and is very upset"
+  },
+  {
+   "line": 8,
+   "speaker": "Martín",
+   "emotion": "sad",
+   "intensity": 2,
+   "evidence": "he is speaking in a low tone, showing deep regret, and is not trying to defend himself"
+  },
+  {
+   "line": 9,
+   "speaker": "Rodrigo",
+   "emotion": "calm",
+   "intensity": 1,
+   "evidence": "he is speaking in a low, soft tone, and is not showing anger or excitement"
+  }
+ ],
+ "dialogue": [
+  "¡Martín! ¡Martín! ¿Dónde te has metido?",
+  "Aquí estoy, padre. No hace falta despertar a todo el castillo.",
+  "No me hables en ese tono. Ya tienes edad para saber que un caballo no se deja sudando al raso. Los mozos me han dicho que llegaste anoche a galope tendido y que ni siquiera le quitaste la silla.",
+  "Vi algo en el camino de Dijon que no puedo olvidar... Algo que preferiría no haber visto nunca.",
+  "¿Qué viste? ¡Habla de una vez, o te juro que no vuelves a montar en tu vida!",
+  "Vi a nuestro señor, el conde, huir del combate. Dejó a sus hombres solos frente al enemigo y se escondió en el bosque como un cobarde.",
+  "¡Mientes! ¡El conde es el hombre más valiente que he conocido!",
+  "No miento, padre. Ojalá mintiera. Estoy avergonzado hasta lo más hondo del alma, y usted también lo estará cuando sepa toda la verdad.",
+  "Entonces mañana, al amanecer, iremos juntos a pedirle cuentas. Y que Dios nos ayude."
+ ],
+ "model": "Qwen/Qwen3-4B-GGUF/Qwen3-4B-Q4_K_M.gguf",
+ "timing": {
+  "load": 2.3,
+  "analysis": 113.7,
+  "usage": {
+   "prompt_tokens": 732,
+   "completion_tokens": 572,
+   "total_tokens": 1304
+  }
+ }
+}

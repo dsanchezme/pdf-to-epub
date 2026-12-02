@@ -1,0 +1,50 @@
+name: Multi-voice sample
+
+# One-off experiment on this branch: read the original passage with one voice per character, cast from the
+# LLM analysis (tools/tts_cast/cast-*.json), and commit the MP3s.
+
+on:
+  push:
+    branches: [claude/project-thread-5e30sz]
+    paths: ["tools/tts_cast/render.py", "tools/tts_cast/cast-*.json", ".github/workflows/tts-render.yml"]
+
+permissions:
+  contents: write
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        family: [piper, supertonic]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: |
+          sudo apt-get update -q && sudo apt-get install -y ffmpeg
+          pip install ".[piper]" soundfile
+          if [ "${{ matrix.family }}" = supertonic ]; then pip install supertonic; fi
+      - run: python tools/tts_cast/render.py out tools/tts_cast/cast-qwen3-4b.json ${{ matrix.family }}
+      - run: ffmpeg -loglevel error -y -i out/multivoice-${{ matrix.family }}.wav -ac 1 -b:a 64k out/multivoice-${{ matrix.family }}.mp3
+      - uses: actions/upload-artifact@v4
+        with: {name: "render-${{ matrix.family }}", path: "out/*.[mjt][px][3nt]*"}
+
+  commit:
+    needs: render
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: {path: out}
+      - run: |
+          mkdir -p tools/tts_cast/results
+          cp out/*/*.mp3 out/*/*.txt out/*/*.json tools/tts_cast/results/ || true
+          git config user.name "Claude"
+          git config user.email "noreply@anthropic.com"
+          git add tools/tts_cast/results
+          git commit -m "Multi-voice sample results [skip ci]"
+          git pull --rebase && git push
