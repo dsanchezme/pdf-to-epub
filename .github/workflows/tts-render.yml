@@ -30,7 +30,7 @@ jobs:
       - run: python tools/tts_cast/render.py out tools/tts_cast/cast-qwen3-4b.json ${{ matrix.family }}
       - run: ffmpeg -loglevel error -y -i out/multivoice-${{ matrix.family }}.wav -ac 1 -b:a 64k out/multivoice-${{ matrix.family }}.mp3
       - uses: actions/upload-artifact@v4
-        with: {name: "render-${{ matrix.family }}", path: "out/*.[mjt][px][3nt]*"}
+        with: {name: "render-${{ matrix.family }}", path: out}
 
   commit:
     needs: render
