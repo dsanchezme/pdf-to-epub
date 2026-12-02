@@ -1,0 +1,33 @@
+name: Character analysis
+
+# One-off experiment on this branch: a small open LLM (llama.cpp, CPU) reads the original passage and says
+# who speaks each line, what each character is like and how each line should sound. Prints the JSON in the log.
+
+on:
+  push:
+    branches: [claude/project-thread-5e30sz]
+    paths: ["tools/tts_cast/run_cast.py", ".github/workflows/tts-cast.yml"]
+
+permissions:
+  contents: read
+
+jobs:
+  cast:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        model:
+          - {repo: "Qwen/Qwen3-4B-GGUF", pattern: "Q4_K_M\\.gguf$"}
+          - {repo: "Qwen/Qwen3-8B-GGUF", pattern: "Q4_K_M\\.gguf$"}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: |
+          pip install huggingface_hub
+          pip install llama-cpp-python --prefer-binary --extra-index-url https://abetlen.github.io/llama-cpp-python/whl/cpu
+      - run: python tools/tts_cast/run_cast.py out "${{ matrix.model.repo }}" "${{ matrix.model.pattern }}"
+      - run: |
+          python -c "from huggingface_hub import hf_hub_download as d; print(open(d('${{ matrix.model.repo }}','README.md')).read()[:400])" || true
