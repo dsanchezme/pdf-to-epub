@@ -6,10 +6,10 @@ name: Character analysis
 on:
   push:
     branches: [claude/project-thread-5e30sz]
-    paths: ["tools/tts_cast/run_cast.py", ".github/workflows/tts-cast.yml"]
+    paths: ["tools/tts_cast/run_names.py", "tools/tts_cast/names.txt"]
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   cast:
@@ -20,14 +20,22 @@ jobs:
       matrix:
         model:
           - {repo: "Qwen/Qwen3-4B-GGUF", pattern: "Q4_K_M\\.gguf$"}
-          - {repo: "Qwen/Qwen3-8B-GGUF", pattern: "Q4_K_M\\.gguf$"}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: {python-version: "3.12"}
       - run: |
-          pip install huggingface_hub
+          sudo apt-get update -q && sudo apt-get install -y ffmpeg
+          pip install huggingface_hub ".[piper]" soundfile
           pip install llama-cpp-python --prefer-binary --extra-index-url https://abetlen.github.io/llama-cpp-python/whl/cpu
-      - run: python tools/tts_cast/run_cast.py out "${{ matrix.model.repo }}" "${{ matrix.model.pattern }}"
+      - run: python tools/tts_cast/run_names.py out "${{ matrix.model.repo }}" "${{ matrix.model.pattern }}"
       - run: |
           python -c "from huggingface_hub import hf_hub_download as d; print(open(d('${{ matrix.model.repo }}','README.md')).read()[:400])" || true
+      - run: |
+          ffmpeg -loglevel error -y -i out/names.wav -ac 1 -b:a 64k out/names.mp3 && rm out/names.wav
+          mkdir -p tools/tts_cast/results && cp out/names.* tools/tts_cast/results/
+          git config user.name "Claude"
+          git config user.email "noreply@anthropic.com"
+          git add tools/tts_cast/results
+          git commit -m "Name pronunciation results [skip ci]"
+          git pull --rebase && git push
