@@ -1,0 +1,377 @@
+{
+ "names": [
+  {
+   "name": "Bernardo",
+   "kind": "person",
+   "origin": "spanish",
+   "spanish_reader_says": "Bernardo",
+   "needs_respelling": false
+  },
+  {
+   "name": "Gerardo",
+   "kind": "person",
+   "origin": "spanish",
+   "spanish_reader_says": "Gerardo",
+   "needs_respelling": false
+  },
+  {
+   "name": "Guy",
+   "kind": "person",
+   "origin": "english",
+   "spanish_reader_says": "Guy",
+   "needs_respelling": false
+  },
+  {
+   "name": "Humbelina",
+   "kind": "person",
+   "origin": "spanish",
+   "spanish_reader_says": "Humbelina",
+   "needs_respelling": false
+  },
+  {
+   "name": "Nivardo",
+   "kind": "person",
+   "origin": "spanish",
+   "spanish_reader_says": "Nivardo",
+   "needs_respelling": false
+  },
+  {
+   "name": "Tescelín",
+   "kind": "person",
+   "origin": "spanish",
+   "spanish_reader_says": "Tescelín",
+   "needs_respelling": false
+  },
+  {
+   "name": "Andrés",
+   "kind": "person",
+   "origin": "spanish",
+   "spanish_reader_says": "Andrés",
+   "needs_respelling": false
+  },
+  {
+   "name": "Dionís",
+   "kind": "person",
+   "origin": "spanish",
+   "spanish_reader_says": "Dionís",
+   "needs_respelling": false
+  },
+  {
+   "name": "Clairvaux",
+   "kind": "place",
+   "origin": "french",
+   "spanish_reader_says": "Clairvaux",
+   "needs_respelling": false
+  },
+  {
+   "name": "Citeaux",
+   "kind": "place",
+   "origin": "french",
+   "spanish_reader_says": "Citeaux",
+   "needs_respelling": false
+  },
+  {
+   "name": "Alice",
+   "kind": "person",
+   "origin": "spanish",
+   "spanish_reader_says": "Alice",
+   "needs_respelling": false
+  },
+  {
+   "name": "Bartolomé",
+   "kind": "person",
+   "origin": "spanish",
+   "spanish_reader_says": "Bartolomé",
+   "needs_respelling": false
+  },
+  {
+   "name": "Fontaines",
+   "kind": "place",
+   "origin": "french",
+   "spanish_reader_says": "Fontaines",
+   "needs_respelling": false
+  },
+  {
+   "name": "Isabel",
+   "kind": "person",
+   "origin": "spanish",
+   "spanish_reader_says": "Isabel",
+   "needs_respelling": false
+  },
+  {
+   "name": "Federico",
+   "kind": "person",
+   "origin": "spanish",
+   "spanish_reader_says": "Federico",
+   "needs_respelling": false
+  },
+  {
+   "name": "Geoffrey",
+   "kind": "person",
+   "origin": "english",
+   "spanish_reader_says": "Geoffrey",
+   "needs_respelling": false
+  },
+  {
+   "name": "Mauricio",
+   "kind": "person",
+   "origin": "spanish",
+   "spanish_reader_says": "Mauricio",
+   "needs_respelling": false
+  },
+  {
+   "name": "Jarenton",
+   "kind": "place",
+   "origin": "french",
+   "spanish_reader_says": "Jarenton",
+   "needs_respelling": false
+  },
+  {
+   "name": "Borgoña",
+   "kind": "place",
+   "origin": "spanish",
+   "spanish_reader_says": "Borgoña",
+   "needs_respelling": false
+  },
+  {
+   "name": "Hugo",
+   "kind": "person",
+   "origin": "spanish",
+   "spanish_reader_says": "Hugo",
+   "needs_respelling": false
+  },
+  {
+   "name": "Abelardo",
+   "kind": "person",
+   "origin": "spanish",
+   "spanish_reader_says": "Abelardo",
+   "needs_respelling": false
+  },
+  {
+   "name": "Grancy",
+   "kind": "place",
+   "origin": "french",
+   "spanish_reader_says": "Grancy",
+   "needs_respelling": false
+  },
+  {
+   "name": "Gaudry",
+   "kind": "place",
+   "origin": "french",
+   "spanish_reader_says": "Gaudry",
+   "needs_respelling": false
+  },
+  {
+   "name": "Montbar",
+   "kind": "place",
+   "origin": "french",
+   "spanish_reader_says": "Montbar",
+   "needs_respelling": false
+  },
+  {
+   "name": "Harding",
+   "kind": "person",
+   "origin": "english",
+   "spanish_reader_says": "Harding",
+   "needs_respelling": false
+  },
+  {
+   "name": "Raniero",
+   "kind": "person",
+   "origin": "spanish",
+   "spanish_reader_says": "Raniero",
+   "needs_respelling": false
+  },
+  {
+   "name": "Ferté",
+   "kind": "place",
+   "origin": "french",
+   "spanish_reader_says": "Ferté",
+   "needs_respelling": false
+  },
+  {
+   "name": "Paganus",
+   "kind": "person",
+   "origin": "spanish",
+   "spanish_reader_says": "Paganus",
+   "needs_respelling": false
+  },
+  {
+   "name": "Jully",
+   "kind": "place",
+   "origin": "french",
+   "spanish_reader_says": "Jully",
+   "needs_respelling": false
+  },
+  {
+   "name": "Seguín",
+   "kind": "person",
+   "origin": "spanish",
+   "spanish_reader_says": "Seguín",
+   "needs_respelling": false
+  },
+  {
+   "name": "Dijón",
+   "kind": "place",
+   "origin": "french",
+   "spanish_reader_says": "Dijón",
+   "needs_respelling": false
+  },
+  {
+   "name": "Forez",
+   "kind": "place",
+   "origin": "french",
+   "spanish_reader_says": "Forez",
+   "needs_respelling": false
+  },
+  {
+   "name": "Marcy",
+   "kind": "place",
+   "origin": "french",
+   "spanish_reader_says": "Marcy",
+   "needs_respelling": false
+  },
+  {
+   "name": "Cluny",
+   "kind": "place",
+   "origin": "french",
+   "spanish_reader_says": "Cluny",
+   "needs_respelling": false
+  },
+  {
+   "name": "Aimerico",
+   "kind": "person",
+   "origin": "spanish",
+   "spanish_reader_says": "Aimerico",
+   "needs_respelling": false
+  },
+  {
+   "name": "Clontof",
+   "kind": "place",
+   "origin": "french",
+   "spanish_reader_says": "Clontof",
+   "needs_respelling": false
+  },
+  {
+   "name": "Durtal",
+   "kind": "place",
+   "origin": "french",
+   "spanish_reader_says": "Durtal",
+   "needs_respelling": false
+  },
+  {
+   "name": "Chatillon",
+   "kind": "place",
+   "origin": "french",
+   "spanish_reader_says": "Chatillon",
+   "needs_respelling": false
+  },
+  {
+   "name": "Buzay",
+   "kind": "place",
+   "origin": "french",
+   "spanish_reader_says": "Buzay",
+   "needs_respelling": false
+  },
+  {
+   "name": "Suger",
+   "kind": "person",
+   "origin": "spanish",
+   "spanish_reader_says": "Suger",
+   "needs_respelling": false
+  },
+  {
+   "name": "Vaucelles",
+   "kind": "place",
+   "origin": "french",
+   "spanish_reader_says": "Vaucelles",
+   "needs_respelling": false
+  },
+  {
+   "name": "Porée",
+   "kind": "place",
+   "origin": "french",
+   "spanish_reader_says": "Porée",
+   "needs_respelling": false
+  },
+  {
+   "name": "Bouillon",
+   "kind": "place",
+   "origin": "french",
+   "spanish_reader_says": "Bouillon",
+   "needs_respelling": false
+  },
+  {
+   "name": "Reims",
+   "kind": "place",
+   "origin": "french",
+   "spanish_reader_says": "Reims",
+   "needs_respelling": false
+  },
+  {
+   "name": "Pontigny",
+   "kind": "place",
+   "origin": "french",
+   "spanish_reader_says": "Pontigny",
+   "needs_respelling": false
+  },
+  {
+   "name": "Sens",
+   "kind": "place",
+   "origin": "french",
+   "spanish_reader_says": "Sens",
+   "needs_respelling": false
+  },
+  {
+   "name": "Josbert",
+   "kind": "person",
+   "origin": "spanish",
+   "spanish_reader_says": "Josbert",
+   "needs_respelling": false
+  },
+  {
+   "name": "Troyes",
+   "kind": "place",
+   "origin": "french",
+   "spanish_reader_says": "Troyes",
+   "needs_respelling": false
+  },
+  {
+   "name": "Maziéres",
+   "kind": "place",
+   "origin": "french",
+   "spanish_reader_says": "Maziéres",
+   "needs_respelling": false
+  },
+  {
+   "name": "Aube",
+   "kind": "place",
+   "origin": "french",
+   "spanish_reader_says": "Aube",
+   "needs_respelling": false
+  },
+  {
+   "name": "Guillermo",
+   "kind": "person",
+   "origin": "spanish",
+   "spanish_reader_says": "Guillermo",
+   "needs_respelling": false
+  },
+  {
+   "name": "Eugenio",
+   "kind": "person",
+   "origin": "spanish",
+   "spanish_reader_says": "Eugenio",
+   "needs_respelling": false
+  },
+  {
+   "name": "Castilla",
+   "kind": "place",
+   "origin": "spanish",
+   "spanish_reader_says": "Castilla",
+   "needs_respelling": false
+  }
+ ],
+ "model": "Qwen/Qwen3-4B-GGUF/Qwen3-4B-Q4_K_M.gguf",
+ "seconds": 334.3
+}
