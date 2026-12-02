@@ -1,15 +1,15 @@
 {
- "load": 6.3,
+ "load": 7.6,
  "paragraphs": [
   {
-   "seconds": 111.568,
-   "compute": 5.449365854263306
+   "seconds": 111.893,
+   "compute": 2.205065965652466
   }
  ],
  "pitch": {
-  "piper:/home/runner/.local/share/reading-tools/voices/es_ES-carlfm-x_low/es_ES-carlfm-x_low.onnx": 126.98412698412699,
-  "piper:/home/runner/.local/share/reading-tools/voices/es_ES-sharvard-medium/es_ES-sharvard-medium.onnx": 190.08620689655172,
-  "piper:/home/runner/.local/share/reading-tools/voices/es_MX-claude-high/es_MX-claude-high.onnx": 173.6220472440945,
+  "piper:/home/runner/.local/share/reading-tools/voices/es_ES-carlfm-x_low/es_ES-carlfm-x_low.onnx": 125.98425196850394,
+  "piper:/home/runner/.local/share/reading-tools/voices/es_ES-sharvard-medium/es_ES-sharvard-medium.onnx": 200.45454545454547,
+  "piper:/home/runner/.local/share/reading-tools/voices/es_MX-claude-high/es_MX-claude-high.onnx": 175.0,
   "piper:/home/runner/.local/share/reading-tools/voices/es_AR-daniela-high/es_AR-daniela-high.onnx": 182.23140495867767
  },
  "casting": {

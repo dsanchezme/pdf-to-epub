@@ -1,25 +1,25 @@
 {
- "load": 26.7,
+ "load": 29.4,
  "paragraphs": [
   {
-   "seconds": 110.543,
-   "compute": 37.926305532455444
+   "seconds": 114.768,
+   "compute": 42.457701683044434
   }
  ],
  "pitch": {
-  "supertonic:M1": 136.95652173913044,
-  "supertonic:M2": 86.89663607137865,
-  "supertonic:M3": 105.25059665871122,
-  "supertonic:M4": 119.51219512195122,
-  "supertonic:M5": 86.3013698630137,
-  "supertonic:F1": 182.9875518672199,
-  "supertonic:F2": 196.875,
-  "supertonic:F3": 174.3083003952569,
-  "supertonic:F4": 208.0188679245283,
-  "supertonic:F5": 166.41509433962264
+  "supertonic:M1": 141.34615384615384,
+  "supertonic:M2": 91.11570247933884,
+  "supertonic:M3": 106.00961538461539,
+  "supertonic:M4": 120.49180327868852,
+  "supertonic:M5": 88.02395209580838,
+  "supertonic:F1": 197.31642376681614,
+  "supertonic:F2": 219.40298507462686,
+  "supertonic:F3": 160.36363636363637,
+  "supertonic:F4": 215.1219512195122,
+  "supertonic:F5": 162.73062730627305
  },
  "casting": {
   "Rodrigo": "supertonic:M5",
-  "Mart\u00edn": "supertonic:M3"
+  "Mart\u00edn": "supertonic:M1"
  }
 }
