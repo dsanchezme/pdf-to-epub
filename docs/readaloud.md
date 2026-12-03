@@ -142,5 +142,5 @@ readaloud/
 
 - Voices don't take explicit emphasis or pitch instructions, so italics aren't stressed. Intonation comes from punctuation and the voice model.
 - Supported text languages: Spanish and English. Adding one means adding a class in `readaloud/lang/`.
-- Homographs depend on the voice's phonemizer (eSpeak NG). Foreign names are proposed for Spanish books only, from French, English, Italian, German and Portuguese spelling. A foreign name whose spelling Spanish could also produce (Michael, Johnson) may be missed; add it to the lexicon by hand. The web reader has no eSpeak in Python, so it uses simpler French and English spelling rules.
+- Homographs depend on the voice's phonemizer (eSpeak NG). Foreign names are proposed for Spanish books only, from French, English, Italian, German and Portuguese spelling. A foreign name whose spelling Spanish could also produce (Alice, Freud) may be missed; add it to the lexicon by hand. The web reader has no eSpeak in Python, so it uses simpler French and English spelling rules.
 - Delivery follows the narrator's explicit cues. A line with no cue around it is said plainly, with the intonation its punctuation gives.
