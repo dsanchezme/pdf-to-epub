@@ -75,7 +75,7 @@ class Speaker {
   // speak one utterance, then wait its planned pause; resolves false if cancelled
   say(u, opts) {
     const gen = this.generation;
-    const [text, role, pause, rate] = u;
+    const [text, role, pause, rate, , gain = 0] = u;
     return new Promise((resolve) => {
       const after = () => {
         if (gen !== this.generation) return resolve(false);
@@ -89,6 +89,7 @@ class Speaker {
       ut.lang = opts.lang;
       if (opts.voice) ut.voice = opts.voice;
       ut.rate = Math.max(0.3, Math.min(3, rate * opts.speed));
+      ut.volume = Math.min(1, Math.pow(10, gain / 20));  // system voices can only get softer
       ut.pitch = role === "aside" || role === "note" ? 0.92 : role === "heading" ? 0.97 : 1;
       let done = false;
       const finish = () => { if (!done) { done = true; clearTimeout(watchdog); after(); } };
@@ -195,7 +196,12 @@ function toWav(pieces, rate) {
   view.setUint16(34, 16, true); str(36, "data"); view.setUint32(40, n * 2, true);
   let o = 44;
   for (const p of pieces) {
-    for (const x of p.samples) { view.setInt16(o, Math.max(-1, Math.min(1, x)) * 32767, true); o += 2; }
+    const g = Math.pow(10, (p.gain || 0) / 20);  // shouted lines louder, whispered ones softer
+    for (const x of p.samples) {
+      let y = x * g;
+      if (Math.abs(y) > 0.9) y = Math.tanh(y * 1.1) / Math.tanh(1.1);  // soft limit instead of clipping
+      view.setInt16(o, Math.max(-1, Math.min(1, y)) * 32767, true); o += 2;
+    }
     o += Math.round((p.pause / 1000) * rate) * 2;  // silence (already zero)
   }
   return new Blob([view.buffer], { type: "audio/wav" });
@@ -253,7 +259,7 @@ class PiperPlayer {
       const samples = await p;
       if (gen !== this.generation) return { ok: false, count: 0 };
       const pause = utts[i][2] * opts.pauses;
-      pieces.push({ samples: samples || new Float32Array(0), pause, start: seconds });
+      pieces.push({ samples: samples || new Float32Array(0), pause, gain: utts[i][5] || 0, start: seconds });
       seconds += (samples ? samples.length : 0) / piper.sampleRate + pause / 1000;
     }
     const url = URL.createObjectURL(toWav(pieces, piper.sampleRate));

@@ -63,6 +63,9 @@ def synthesize_utterances(utts: list[Utterance], voices: Voices, sink, leveller:
         wav = audio.resample(wav, engine.sample_rate, sr)
         wav = audio.fade(audio.trim(wav, sr), sr)
         wav = leveller(wav)
+        if u.gain_db:
+            # on top of the levelled voice: a shout stays louder, a whisper softer
+            wav = audio.limit(wav * np.float32(10 ** (u.gain_db / 20)))
         sink(wav)
         gap = audio.silence(u.pause_ms, sr)
         sink(gap)

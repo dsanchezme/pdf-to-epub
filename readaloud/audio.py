@@ -72,6 +72,13 @@ class Leveller:
         return np.tanh(out * 1.1) / np.tanh(1.1) if np.max(np.abs(out)) > 0.9 else out
 
 
+def limit(samples: np.ndarray, ceiling: float = 0.9) -> np.ndarray:
+    """Soft-limit peaks above the ceiling so a louder line never clips."""
+    if samples.size == 0 or np.max(np.abs(samples)) <= ceiling:
+        return samples
+    return (np.tanh(samples * 1.1) / np.tanh(1.1)).astype(np.float32)
+
+
 def silence(ms: int, sr: int) -> np.ndarray:
     return np.zeros(int(sr * ms / 1000), dtype=np.float32)
 
