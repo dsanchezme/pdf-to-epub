@@ -4,6 +4,7 @@
     readaloud convert book.pdf --format m4b     # a single audiobook with chapter marks
     readaloud play book.epub --chapters 3       # read aloud through the speakers
     readaloud analyze book.epub                 # report only: structure, dialogue, words to check
+    readaloud names book.epub --preview n.wav   # how foreign names will be said (book.lexicon.json)
     readaloud say "¿Qué te pasa?" -o test.wav --lang es
     readaloud voices                            # list recommended free voices
     readaloud download es-female
@@ -50,9 +51,30 @@ def _prepare(args):
         profile.notes = args.notes
     if args.dialogue:
         profile.dialogue = args.dialogue
-    planner = Planner(lang, profile, _load_json(args.lexicon))
+    planner = Planner(lang, profile, _book_lexicon(args, book))
     plan = planner.plan(book)
     return book, lang, profile, plan
+
+
+def _lexicon_path(book_path: str) -> Path:
+    return Path(str(Path(book_path).with_suffix("")) + ".lexicon.json")
+
+
+def _book_lexicon(args, book) -> dict:
+    """The --lexicon file; else the book's own <book>.lexicon.json, made from the names it finds on first use."""
+    if args.lexicon:
+        return _load_json(args.lexicon)
+    path = _lexicon_path(args.book)
+    if not path.exists():
+        from .names import propose
+
+        found = {p["name"]: p["say"] for p in propose(book)}
+        if not found:
+            return {}
+        path.write_text(json.dumps(found, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+        print(f"{len(found)} foreign names will be said the Spanish way; review them in {path} "
+              f"(or run 'readaloud names {args.book} --preview names.wav' to hear them)", file=sys.stderr)
+    return _load_json(str(path))
 
 
 def _voices(args, language: str):
@@ -160,6 +182,40 @@ def cmd_say(args) -> int:
     return 0
 
 
+def cmd_names(args) -> int:
+    """Find foreign names, propose how to say them, and merge the proposals into the book's lexicon."""
+    from .names import propose
+    from .sources import load_book
+
+    book = load_book(args.book, args.lang)
+    path = Path(args.output) if args.output else _lexicon_path(args.book)
+    lexicon = _load_json(str(path)) if path.exists() else {}
+    found = propose(book)
+    added = 0
+    for p in found:
+        if p["name"] not in lexicon:  # entries already there may be corrections: keep them
+            lexicon[p["name"]] = p["say"]
+            added += 1
+    path.write_text(json.dumps(lexicon, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    for p in found:
+        print(f"{p['name']:16} -> {lexicon[p['name']]:16} ({p['origin']}, {p['count']}x)")
+    print(f"Lexicon: {path} ({added} new, {len(lexicon)} in total)")
+    if args.preview:
+        from .audio import WavWriter, silence
+        from .voices import default_voice, load_engine
+
+        voice = load_engine(args.voice or default_voice(book.language[:2]), book.language[:2])
+        w = WavWriter(args.preview, voice.sample_rate)
+        for name, say in lexicon.items():  # each name as written, then as it will be said
+            for text in (name, say):
+                w.write(voice.synthesize(text + "."))
+                w.write(silence(400, voice.sample_rate))
+            w.write(silence(700, voice.sample_rate))
+        w.close()
+        print(f"Preview: {args.preview}")
+    return 0
+
+
 def cmd_voices(args) -> int:
     from .voices import CATALOG, DEFAULTS, is_installed
 
@@ -235,6 +291,14 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("-o", "--output", default="say.wav")
     _common(p, book=False)
     p.set_defaults(func=cmd_say, lang="es")
+
+    p = sub.add_parser("names", help="find foreign names and propose how to say them (the book's lexicon)")
+    p.add_argument("book", help=".epub or .pdf file")
+    p.add_argument("--lang", help="language code (default: from the book)")
+    p.add_argument("-o", "--output", help="lexicon file (default: <book>.lexicon.json)")
+    p.add_argument("--preview", help="WAV file with each name as written and as it will be said")
+    p.add_argument("--voice", help="voice for the preview (default: the language's default voice)")
+    p.set_defaults(func=cmd_names)
 
     p = sub.add_parser("voices", help="list recommended voices")
     p.add_argument("--lang")

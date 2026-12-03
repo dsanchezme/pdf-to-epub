@@ -33,7 +33,8 @@ WEB = ROOT / "web"
 PYODIDE_VERSION = "0.27.7"
 PYODIDE_FILES = ["pyodide.js", "pyodide.asm.js", "pyodide.asm.wasm", "python_stdlib.zip", "pyodide-lock.json"]
 # readaloud modules the planner needs; audio, engines and rendering stay on the computer
-PY_MODULES = ["readaloud/__init__.py", "readaloud/document.py", "readaloud/prosody.py",
+PY_MODULES = ["readaloud/__init__.py", "readaloud/document.py", "readaloud/prosody.py", "readaloud/delivery.py",
+              "readaloud/names.py",
               "readaloud/lang/__init__.py", "readaloud/lang/numbers.py",
               "readaloud/sources/__init__.py", "readaloud/sources/epub.py"]
 STATIC = ["index.html", "app.js", "piper-worker.js", "style.css", "manifest.webmanifest", "icon.svg",

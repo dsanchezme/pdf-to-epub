@@ -11,6 +11,8 @@ Modern neural voices already handle intonation and word stress *inside* a senten
 | Chapter and section headings | Read a little slower, followed by a long pause. "PRIMERA PARTE / LOS PADRES" becomes two phrases, and a title the printer wrapped onto two lines stays one phrase. |
 | Dialogue with dashes (Spanish style): `—No corras —dijo Guy—. Los mozos…` | The speech, a short pause, then the narrator's aside *dijo Guy* a little quicker, as a human reader does. The punctuation after the closing dash is moved to the speech it interrupts, so the voice closes (`.`) or suspends (`,`) it correctly. |
 | Dialogue with quotation marks (English style) | The same, detected from the quotation marks. The book's convention is detected automatically. |
+| How a line is said: `—susurró`, `rugió Rodrigo`, `con la voz quebrada, murmuró:` | The narrator's cues around a line (in the aside, or in a paragraph that ends with a colon and introduces it) set its delivery: a shout a little faster and louder, a whisper slower and softer, a sad line slower with a longer pause before it. The voice is levelled once and these changes go on top, so a shout stays louder than ordinary speech without making you reach for the volume. `delivery` in the settings scales them (0 turns them off). |
+| Foreign names: `Citeaux`, `Clairvaux`, `Guy`, `Pontigny` | Said the way a Spanish reader says them (*Sitó*, *Clervó*, *Gui*, *Pontiñí*) instead of letter by letter. See [Names](#names). |
 | A new speaker | A slightly longer pause between dialogue turns than between narration paragraphs. |
 | `¿…?` `¡…!` `…` `;` `:` `,` | Each ending has its own pause length. Short exclamations in a row (`¡Nada! ¡Nada!`) come faster. A mid-sentence ellipsis gets a suspense pause. |
 | Parenthetical dashes and parentheses | Separated from the sentence, so the voice changes register. |
@@ -46,6 +48,16 @@ readaloud play book.epub --chapters 3          # read aloud through the speakers
 readaloud analyze book.epub                    # only the report: structure, dialogue, words to check
 readaloud say "¿Qué te pasa? —preguntó." -o test.wav
 ```
+
+### Names
+
+A Spanish voice reads a French name letter by letter ("Si-te-a-uks"). The first time you convert a Spanish book, readaloud finds the names whose spelling can't be Spanish, proposes a Spanish respelling that sounds like the original, and writes them to `<book>.lexicon.json` next to the book. It then uses that file every time.
+
+```bash
+readaloud names book.epub --preview names.wav   # list the names, and hear each one as written and as it will be said
+```
+
+Edit any respelling in `<book>.lexicon.json` (or delete a line to keep the name as written). Running `names` again adds new names and keeps your corrections. `--lexicon other.json` uses another file instead.
 
 ### How the files are organized
 
@@ -107,7 +119,9 @@ readaloud/
   sources/pdf.py    PDF → pdf2epub layout analysis → EPUB → listening model
   document.py       the listening model: Book → Chapter → Block
   lang/             per-language rules: numbers, Roman numerals, abbreviations, capitals, foreign-word heuristic
-  prosody.py        structure + punctuation → utterances with role, rate and pause (Profile holds every number)
+  prosody.py        structure + punctuation → utterances with role, rate, loudness and pause (Profile holds every number)
+  delivery.py       the narrator's cues (susurró, gritó, con la voz quebrada) → how each line is said
+  names.py          foreign names → Spanish respellings for the book's lexicon
   organize.py       measured layout: folders for parts, chapter splitting at the best boundaries, merging
   engines/          Piper and Kokoro behind one small interface
   voices.py         voice catalog, download (Hugging Face, with a GitHub mirror as fallback), lookup
@@ -121,4 +135,5 @@ readaloud/
 
 - Voices don't take explicit emphasis or pitch instructions, so italics aren't stressed. Intonation comes from punctuation and the voice model.
 - Supported text languages: Spanish and English. Adding one means adding a class in `readaloud/lang/`.
-- Homographs and foreign names depend on the voice's phonemizer (eSpeak NG). Use a lexicon for the ones that matter.
+- Homographs depend on the voice's phonemizer (eSpeak NG). Foreign names get proposed respellings for French and English spellings only; others go in the lexicon by hand.
+- Delivery follows the narrator's explicit cues. A line with no cue around it is said plainly, with the intonation its punctuation gives.

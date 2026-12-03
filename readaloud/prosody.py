@@ -26,6 +26,7 @@ from collections import Counter
 from dataclasses import asdict, dataclass, field, fields
 
 from .document import HEADING, PARAGRAPH, QUOTE, SCENE_BREAK, VERSE, Book, Chapter, heading_phrases
+from .delivery import DeliveryReader, scaled
 from .lang import LETTER, LOWER, UPPER, Language
 
 DASHES = "—―–"
@@ -73,6 +74,9 @@ class Profile:
     notes: str = "inline"
     # "auto" detects the book's convention; or "dash", "quotes", "none"
     dialogue: str = "auto"
+    # how much the narrator's cues ("susurró", "con la voz quebrada") change pace, loudness and pauses:
+    # 0 = off, 1 = default
+    delivery: float = 1.0
 
     @classmethod
     def from_dict(cls, data: dict) -> "Profile":
@@ -99,6 +103,7 @@ class Utterance:
     rate: float = 1.0
     chapter: int = 0
     block: int = 0
+    gain_db: float = 0.0  # louder (shouted) or softer (whispered) than ordinary speech
 
 
 @dataclass
@@ -281,6 +286,7 @@ class Planner:
             self._lex_re = re.compile(rf"(?<![{LETTER}])({alt})(?![{LETTER}])", re.I)
             self._lex_lower = {k.lower(): v for k, v in self.lexicon.items()}
         self.style = "none"
+        self.delivery = DeliveryReader(lang.code)
 
     def apply_lexicon(self, text: str) -> str:
         if not self._lex_re:
@@ -310,11 +316,11 @@ class Planner:
         out: list[Utterance] = []
         end_notes: list[str] = []
 
-        def add(text: str, role: str, pause: int, rate: float, bi: int) -> None:
+        def add(text: str, role: str, pause: int, rate: float, bi: int, gain: float = 0.0) -> None:
             text = speakable(text)
             if not re.search(rf"[{LETTER}0-9]", text):
                 return
-            out.append(Utterance(text, role, pause, round(rate, 3), ci, bi))
+            out.append(Utterance(text, role, pause, round(rate, 3), ci, bi, round(gain, 1)))
             self.stats[f"role {role}"] += 1
 
         def pause_before(ms: int) -> None:
@@ -323,6 +329,7 @@ class Planner:
 
         prev_kind = None
         prev_dialogue = False
+        intro = ""  # the last sentence of a narration paragraph that ends with a colon
         for bi, b in enumerate(ch.blocks):
             if b.kind == SCENE_BREAK:
                 pause_before(p.scene_break)
@@ -358,17 +365,30 @@ class Planner:
                 is_dialogue = any(r == "dialogue" for r, _ in parts)
                 if is_dialogue and prev_dialogue:
                     pause_before(p.dialogue_turn)
+                manner = None
+                if is_dialogue and p.delivery > 0:
+                    manner = self.delivery.manner(intro, *(t for r, t in parts if r in ("aside", "narration")))
+                d_rate, d_gain, d_pause = scaled(manner, p.delivery) if manner else (1.0, 0.0, 0)
+                if manner:
+                    self.stats[f"delivery {manner.name}"] += 1
+                    pause_before((out[-1].pause_ms if out else 0) + d_pause)
                 for pi, (role, text) in enumerate(parts):
                     rate = {"dialogue": p.rate_dialogue, "aside": p.rate_aside, "quote": p.rate_quote}.get(
                         role, p.rate_narration)
+                    gain = 0.0
+                    if role == "dialogue":
+                        rate, gain = rate * d_rate, d_gain
                     for sent in split_sentences(self.prepare(text)):
                         for chunk in split_long(sent, p.max_chars):
-                            add(chunk, role, end_pause(chunk, p), rate, bi)
+                            add(chunk, role, end_pause(chunk, p), rate, bi, gain)
                     if pi + 1 < len(parts) and parts[pi + 1][0] == "aside" and out:
                         # the narrator cuts in right away: "—No corras tanto —dijo Guy—."
                         out[-1].pause_ms = p.aside
                 pause_before(p.quote_block if quote else p.paragraph)
                 prev_dialogue = is_dialogue
+                intro = ""
+                if not is_dialogue and b.text.rstrip().endswith(":"):
+                    intro = re.split(r"[.!?…]\s+", b.text.rstrip())[-1]
                 if b.kind == PARAGRAPH:
                     self.stats["paragraphs"] += 1
             # footnotes
