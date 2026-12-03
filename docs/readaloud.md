@@ -51,7 +51,14 @@ readaloud say "¿Qué te pasa? —preguntó." -o test.wav
 
 ### Names
 
-A Spanish voice reads a French name letter by letter ("Si-te-a-uks"). The first time you convert a Spanish book, readaloud finds the names whose spelling can't be Spanish, proposes a Spanish respelling that sounds like the original, and writes them to `<book>.lexicon.json` next to the book. It then uses that file every time.
+A Spanish voice reads a foreign name letter by letter ("Mar-se-i-lle"). The first time you convert a Spanish book, readaloud:
+
+1. finds the book's proper names (capitalised words inside sentences that never appear in lower case);
+2. keeps those whose spelling Spanish can't produce (letters like *w*, *k*, *ü*, groups like *eau*, *sch*, *gli*, endings no Spanish word has), so Spanish names of any origin are left alone;
+3. guesses the language from the spelling (French, English, Italian, German, Portuguese), letting the book's clear cases settle the doubtful ones;
+4. asks eSpeak NG, which comes with Piper, how that language says the name, and writes the sounds in Spanish spelling with the accent mark the stress needs (*Marseille* → *Marséi*, *Schneider* → *Chnáider*, *Jennifer* → *Yénifer*, *Citeaux* → *Sitó*).
+
+The proposals go to `<book>.lexicon.json` next to the book, and readaloud uses that file every time. Nothing in this is specific to one book.
 
 ```bash
 readaloud names book.epub --preview names.wav   # list the names, and hear each one as written and as it will be said
@@ -135,5 +142,5 @@ readaloud/
 
 - Voices don't take explicit emphasis or pitch instructions, so italics aren't stressed. Intonation comes from punctuation and the voice model.
 - Supported text languages: Spanish and English. Adding one means adding a class in `readaloud/lang/`.
-- Homographs depend on the voice's phonemizer (eSpeak NG). Foreign names get proposed respellings for French and English spellings only; others go in the lexicon by hand.
+- Homographs depend on the voice's phonemizer (eSpeak NG). Foreign names are proposed for Spanish books only, from French, English, Italian, German and Portuguese spelling. A foreign name whose spelling Spanish could also produce (Michael, Johnson) may be missed; add it to the lexicon by hand. The web reader has no eSpeak in Python, so it uses simpler French and English spelling rules.
 - Delivery follows the narrator's explicit cues. A line with no cue around it is said plainly, with the intonation its punctuation gives.
