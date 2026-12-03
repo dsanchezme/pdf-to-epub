@@ -103,12 +103,19 @@ Two kinds of checks run:
 
   Changes that only reflect a spelling reform, such as the RAE 2010 rules ("sólo" → "solo"), are skipped unless you set `proofread.modernize`, because older books follow the norm of their time.
 
-Results go to `proofreading.md`, which lists every finding with its chapter, its context and a proposal. Each proposal is also added to `suggested-config.json` under `corrections` with `"apply": false`. To accept fixes:
+Nothing in the book is changed by proofreading. Results go to `proofreading.md`, which lists every finding with its chapter, its context and a proposal, and to `proofreading.html`, a review page. Each proposal is also added to `suggested-config.json` under `corrections` with `"apply": false`.
 
-1. Set `"apply": true` on the corrections you accept. You can also edit `replace` or delete entries.
-2. Convert again with `--config suggested-config.json`.
+**Reviewing on the page.** Open `proofreading.html` in any browser, on a computer or a phone. It works offline and sends nothing anywhere. For each finding it shows the sentence, the proposed change, and the alternatives LanguageTool suggested. You can:
 
-The report says how many approved corrections were applied, and warns about any whose `find` text no longer matches. Approved corrections are kept in the next `suggested-config.json`, so nothing is lost between runs.
+- **Accept**, **Reject**, or edit the replacement text before accepting.
+- Filter by status, by type of check, or search the text; accept or reject everything listed at once.
+- Use the keyboard: `j`/`k` to move, `a` to accept, `r` to reject, `u` to undo.
+
+Your decisions are saved in the browser, so you can close the page and continue later. When you are done, press **Download settings** and convert again with `--config suggested-config.json`.
+
+**Editing by hand.** Alternatively, set `"apply": true` on the corrections you accept in `suggested-config.json`. You can also edit `replace` or delete entries.
+
+Accepted corrections are applied on the next conversion, and the report says how many were applied and warns about any whose `find` text no longer matches. Rejected ones are kept with `"rejected": true`, and are not proposed again. Both are carried into the next `suggested-config.json`, so nothing is lost between runs.
 
 **Getting LanguageTool:** you need Java 17 or newer, which is free (for example Temurin). The first `--proofread` run downloads LanguageTool once, about 250 MB, into `~/.cache/reading-tools/`. To use a copy you already have, run `--languagetool /path/to/LanguageTool-6.5`, or set `LANGUAGETOOL_HOME`. You can also point `--languagetool` at a self-hosted server URL, for example `http://localhost:8081`. If Java or LanguageTool is missing, the built-in checks still run and the report says so.
 
@@ -123,6 +130,7 @@ pdf2epub/
   text.py       inline text: line joining, hyphenation, italics/bold, note markers
   epub.py       XHTML + small-screen CSS + OPF/nav/NCX → .epub (EPUB 3, works on EPUB 2 readers)
   proofread.py  proofreading: built-in statistical checks + local LanguageTool → proposed corrections
+  review.py     proofreading.html: offline page to accept, reject or edit proposals and download the settings
   report.py     diagnostics, suggestions and suggested settings
   cli.py        command line
 ```
