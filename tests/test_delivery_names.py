@@ -7,7 +7,7 @@ from readaloud.cli import main as cli_main
 from readaloud.delivery import DeliveryReader
 from readaloud.document import PARAGRAPH, Block, Book, Chapter
 from readaloud.lang import get_language
-from readaloud.names import find_names, origin, propose, respell
+from readaloud.names import find_names, origin, propose, respell, spanish_spelling
 from readaloud.prosody import Planner, Profile
 from readaloud.render import Voices, synthesize_utterances
 
@@ -64,14 +64,44 @@ def test_gain_is_applied_after_levelling():
     assert min(levels) < narr * 0.7     # the whisper softer
 
 
-def test_origin_and_respelling():
-    assert origin("Citeaux") == "fr" and respell("Citeaux", "fr") == "Sitó"
-    assert respell("Clairvaux", "fr") == "Clervó"
-    assert respell("Pontigny", "fr") == "Pontiñí"
-    assert respell("Guy", "fr").lower().startswith("gu")   # Spanish "gui" keeps the hard g
-    assert origin("Geoffrey") == "en"
-    for spanish in ["Bernardo", "Andrés", "Guillermo", "Dijón", "Eugenio", "Isabel", "Castilla", "Moisés"]:
+def test_origin_by_spelling():
+    cases = {"Citeaux": "fr", "Marseille": "fr", "Pontigny": "fr", "Geoffrey": "en", "Shakespeare": "en",
+             "Washington": "en", "Giovanni": "it", "Chiara": "it", "Schneider": "de", "Müller": "de",
+             "João": "pt", "Magalhães": "pt"}
+    for name, lang in cases.items():
+        assert origin(name) == lang, name
+    # names Spanish spelling can produce are left alone, whatever their origin
+    for spanish in ["Bernardo", "Andrés", "Guillermo", "Dijón", "Eugenio", "Isabel", "Castilla", "Moisés",
+                    "Mauricio", "Nazaret", "José", "Rafael", "Enrique", "Palencia", "Judas"]:
         assert origin(spanish) == "", spanish
+
+
+def test_sounds_to_spanish_spelling():
+    # eSpeak's IPA for each name in its own language (fixed here, so the test needs no eSpeak)
+    assert spanish_spelling("sitˈo") == "sitó"                 # Citeaux
+    assert spanish_spelling("maʁsˈɛj") == "marséi"             # Marseille
+    assert spanish_spelling("pɔ̃tiɲˈi") == "pontiñí"            # Pontigny
+    assert spanish_spelling("ʃnˈaɪdɜ") == "chnáider"           # Schneider
+    assert spanish_spelling("dʒˈɛnɪfɚ") == "yénifer"           # Jennifer
+    assert spanish_spelling("kjˈaɾa") == "quiara"              # Chiara: the k stays hard before i
+    assert spanish_spelling("vˈaɡnɜ") == "vágner"              # Wagner
+
+
+def test_respell_without_espeak_uses_rules():
+    assert respell("Citeaux", "fr") == "Sitó"
+    assert respell("Clairvaux", "fr") == "Clervó"
+    assert respell("Guy", "fr").lower().startswith("gu")   # Spanish "gui" keeps the hard g
+    assert respell("Schneider", "de") == "Schneider"       # no rules for German: left as written
+
+
+def test_respell_with_espeak_when_available():
+    import pytest
+    from readaloud.names import espeak_phonemizer
+    ph = espeak_phonemizer()
+    if ph is None:
+        pytest.skip("Piper's eSpeak NG is not installed")
+    assert respell("Marseille", "fr", ph) == "Marséi"
+    assert respell("Schneider", "de", ph) == "Chnáider"
 
 
 def _book():
@@ -87,10 +117,12 @@ def test_find_names_skips_ordinary_words():
 
 
 def test_propose_and_cli_keeps_corrections(tmp_path, monkeypatch):
-    found = {p["name"]: p["say"] for p in propose(_book())}
+    found = {p["name"]: p["say"] for p in propose(_book(), phonemize=None)}
     assert found["Citeaux"] == "Sitó" and "Bernardo" not in found
     import readaloud.sources as sources
     monkeypatch.setattr(sources, "load_book", lambda path, lang=None, cfg=None: _book())
+    import readaloud.names as names
+    monkeypatch.setattr(names, "espeak_phonemizer", lambda: None)
     lex = tmp_path / "book.lexicon.json"
     lex.write_text(json.dumps({"Citeaux": "Cîteaux-corregido"}), encoding="utf-8")
     assert cli_main(["names", str(tmp_path / "book.epub")]) == 0
