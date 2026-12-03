@@ -45,16 +45,26 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--author")
     ap.add_argument("--lang", help="BCP-47 language, e.g. es, en (auto-detected by default)")
     ap.add_argument("--check", action="store_true", help="validate the result with epubcheck")
+    ap.add_argument("--proofread", action="store_true",
+                    help="flag likely spelling, grammar and punctuation errors and propose fixes "
+                         "(built-in checks + local LanguageTool)")
+    ap.add_argument("--languagetool", metavar="PATH_OR_URL",
+                    help="LanguageTool folder, jar or self-hosted server URL "
+                         "(default: $LANGUAGETOOL_HOME, else downloaded once to ~/.cache/reading-tools)")
     args = ap.parse_args(argv)
 
     out = args.output or str(Path(args.pdf).with_suffix(".epub"))
     report_dir = None if args.no_report else (args.report or str(Path(out).with_suffix("")) + ".report")
     rep = convert(args.pdf, out, load_config(args.config), report_dir,
-                  title=args.title, author=args.author, language=args.lang)
+                  title=args.title, author=args.author, language=args.lang,
+                  proofread=args.proofread, languagetool=args.languagetool)
 
     print(f"EPUB: {out}")
     if report_dir:
         print(f"Report: {report_dir}/report.md")
+    if "proofreading" in rep:
+        pr = rep["proofreading"]
+        print(f"Proofreading: {len(pr['findings'])} possible problem(s) (LanguageTool: {pr['languagetool']})")
     for it in rep["issues"]:
         print(f"  [{it['severity']}] {it['code']}: {it['message']}")
     if args.check:

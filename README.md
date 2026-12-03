@@ -4,7 +4,7 @@ Free, local tools for reading books more comfortably.
 
 | Tool | What it does |
 |---|---|
-| [**pdf2epub**](docs/pdf2epub.md) | Converts a PDF book into a clean, reflowable EPUB for phones, tablets and e-readers. It measures each document's layout, and writes a diagnostic report and editable settings. |
+| [**pdf2epub**](docs/pdf2epub.md) | Converts a PDF book into a clean, reflowable EPUB for phones, tablets and e-readers. It measures each document's layout, and writes a diagnostic report and editable settings. With `--proofread` it also flags likely typos and lost punctuation and proposes fixes, which you accept or reject on a review page; only approved fixes are applied. |
 | [**readaloud**](docs/readaloud.md) | Reads an EPUB or PDF aloud with natural pacing. It uses the book's structure (headings, dialogue, asides, scene breaks, footnotes) and punctuation to set pauses and rates. It makes an audiobook organized into folders and files, or plays through the speakers. |
 | [**Web reader**](docs/reader-web.md) | An app for phones that works offline. It reads EPUB books aloud with the same pacing rules and the same Piper voices (downloaded once), and keeps reading with the screen locked. Free at https://dsanchezme.github.io/reading-tools/. |
 

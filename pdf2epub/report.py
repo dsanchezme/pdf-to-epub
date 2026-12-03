@@ -208,6 +208,12 @@ def write_report(rep: dict, report_dir: str) -> None:
     (d / "suggested-config.json").write_text(json.dumps(rep["suggested_config"], ensure_ascii=False, indent=2),
                                              encoding="utf-8")
     (d / "report.md").write_text(to_markdown(rep), encoding="utf-8")
+    if "proofreading" in rep:
+        from .review import build_review_html
+        (d / "proofreading.html").write_text(build_review_html(rep), encoding="utf-8")
+        (d / "proofreading.md").write_text(
+            "\n".join(["# Proofreading"] + proofreading_markdown(rep["proofreading"], limit=None)[2:]) + "\n",
+            encoding="utf-8")
 
 
 def to_markdown(rep: dict) -> str:
@@ -251,6 +257,13 @@ def to_markdown(rep: dict) -> str:
         if "samples" in it:
             for smp in it["samples"][:10]:
                 lines.append(f"  - p.{smp['page']} `{smp['style']}`: {smp['text']}")
+    if rep.get("corrections", {}).get("approved"):
+        c = rep["corrections"]
+        lines += ["", "## Approved corrections", "",
+                  f"{c['approved']} approved, applied {c['applied']} time(s)."
+                  + (f" Not found: {', '.join(c['not_found'])}" if c["not_found"] else "")]
+    if "proofreading" in rep:
+        lines += proofreading_markdown(rep["proofreading"], limit=40)
     lines += ["", "## Text styles found", "", "| style | characters | heading level | example |",
               "|---|---|---|---|"]
     for s in rep["styles"]:
@@ -259,3 +272,27 @@ def to_markdown(rep: dict) -> str:
     lines += ["", "`suggested-config.json` holds the detected values. Edit it and re-run with "
               "`--config suggested-config.json` to tune the conversion.", ""]
     return "\n".join(lines)
+
+
+def proofreading_markdown(pr: dict, limit: int | None = 40) -> list[str]:
+    f = pr["findings"]
+    counts = ", ".join(f"{k.lower()} {v}" for k, v in sorted(pr["counts"].items(), key=lambda kv: -kv[1]))
+    lt = "LanguageTool + built-in checks" if pr["languagetool"] == "ok" else "built-in checks only"
+    out = ["", "## Proofreading", "",
+           f"{len(f)} possible problem(s) in {pr['paragraphs_checked']} paragraphs ({lt}). "
+           + (f"By type: {counts}." if counts else ""),
+           "",
+           "Nothing was changed. Open `proofreading.html` in any browser to accept, reject or edit each "
+           "proposal and download the settings file, then convert again with `--config`. (Or edit "
+           "`suggested-config.json` by hand: set `\"apply\": true` on accepted corrections.) "
+           "Words to ignore go in `proofread.ignore_words`.", ""]
+    if not f:
+        return out
+    out += ["| id | type | where | text | proposal |", "|---|---|---|---|---|"]
+    for x in (f if limit is None else f[:limit]):
+        ctx = x["context"].replace("|", "\\|").replace("\n", " ")
+        prop = (x["replace"] if x["find"] != x["replace"] else "—").replace("|", "\\|")
+        out.append(f"| {x['id']} | {x['rule']} | {x['chapter'][:30]} | {ctx} | {prop} |")
+    if limit is not None and len(f) > limit:
+        out.append(f"\n…and {len(f) - limit} more: see `proofreading.md`.")
+    return out
