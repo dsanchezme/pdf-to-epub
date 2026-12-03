@@ -209,6 +209,8 @@ def write_report(rep: dict, report_dir: str) -> None:
                                              encoding="utf-8")
     (d / "report.md").write_text(to_markdown(rep), encoding="utf-8")
     if "proofreading" in rep:
+        from .review import build_review_html
+        (d / "proofreading.html").write_text(build_review_html(rep), encoding="utf-8")
         (d / "proofreading.md").write_text(
             "\n".join(["# Proofreading"] + proofreading_markdown(rep["proofreading"], limit=None)[2:]) + "\n",
             encoding="utf-8")
@@ -280,9 +282,10 @@ def proofreading_markdown(pr: dict, limit: int | None = 40) -> list[str]:
            f"{len(f)} possible problem(s) in {pr['paragraphs_checked']} paragraphs ({lt}). "
            + (f"By type: {counts}." if counts else ""),
            "",
-           "Nothing was changed. Each finding is proposed in `suggested-config.json` under `corrections` "
-           "with `\"apply\": false`; set it to `true` for the ones you accept and convert again "
-           "with `--config`. Words to ignore go in `proofread.ignore_words`.", ""]
+           "Nothing was changed. Open `proofreading.html` in any browser to accept, reject or edit each "
+           "proposal and download the settings file, then convert again with `--config`. (Or edit "
+           "`suggested-config.json` by hand: set `\"apply\": true` on accepted corrections.) "
+           "Words to ignore go in `proofread.ignore_words`.", ""]
     if not f:
         return out
     out += ["| id | type | where | text | proposal |", "|---|---|---|---|---|"]

@@ -95,6 +95,11 @@ def convert(pdf: str, out: str, config: dict | None = None, report_dir: str | No
     _corrections_summary(rep, renderer, config)
     if proofread:
         result = _proofread.proofread(renderer.files, meta.language, config, languagetool)
+        # a finding the user already rejected is not proposed again
+        rejected = {c.get("find") for c in config.get("corrections", []) if c.get("rejected")}
+        if rejected:
+            result["findings"] = [f for f in result["findings"] if f["find"] not in rejected]
+            result["counts"] = dict(Counter(f["category"] for f in result["findings"]))
         rep["proofreading"] = result
         known = {c.get("find") for c in rep["suggested_config"]["corrections"]}
         for c in _proofread.corrections_from(result):
